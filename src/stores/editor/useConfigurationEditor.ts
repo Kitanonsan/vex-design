@@ -20,7 +20,7 @@ export const useConfigurationEditorStore = create<ConfigurationEditorStore>(
 
     setCurrentPage: (page) => set({ currentPage: page }),
     setSelectedComponentId: (componentId) =>
-      set({ selectedComponentId: componentId }),
+      set({ selectedComponentId: componentId, selectedPortId: "" }),
     setSelectedPortId: (portId) => set({ selectedPortId: portId }),
 
     resetConfigurationEditorStore: () => {

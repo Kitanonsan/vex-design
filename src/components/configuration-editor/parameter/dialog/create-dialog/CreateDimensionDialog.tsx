@@ -13,7 +13,6 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import KatexSymbol, { createKatexSymbol } from "@/components/katex/KatexSymbol";
-import { Katex } from "@/components/temp/backup/katex/Katex";
 import { Button } from "@/components/ui/button";
 import { useConfigurationStore } from "@/stores/configuration/useConfigurationStore";
 
@@ -75,14 +74,20 @@ export default function CreateDimensionDialog({
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Create Dimension</DialogTitle>
+      <DialogContent className="w-lg bg-white border border-pale rounded-xl shadow-lg p-6 select-none">
+        {/* Header */}
+        <DialogHeader className="mb-4">
+          <DialogTitle className="text-lg font-bold text-black">
+            Create Dimension
+          </DialogTitle>
         </DialogHeader>
-        <FieldGroup>
-          <Field>
+
+        {/* Form Fields */}
+        <FieldGroup className="space-y-4">
+          {/* Name Field */}
+          <Field className="space-y-1.5">
             <FieldLabel>
-              <Label>Name</Label>
+              <Label className="text-sm font-medium text-mid">Name</Label>
             </FieldLabel>
             <Input
               type="text"
@@ -90,21 +95,29 @@ export default function CreateDimensionDialog({
               onChange={(e) => {
                 setDimensionName(e.target.value);
               }}
+              className="w-full h-9 px-3 rounded-lg border border-light-grey bg-white text-black text-sm focus:border-black focus:outline-none transition-colors"
             />
           </Field>
-          <div>
+
+          {/* Symbol Preview Box */}
+          <div className="p-3 bg-surface border border-pale rounded-lg  items-center justify-center min-h-12">
             <KatexSymbol
               symbol={dimensionSymbol}
               isValid={(valid: boolean) => {
                 setKatexValid(valid);
               }}
-              option={{ renderParagraph: true, className: "text-center" }}
+              option={{
+                renderParagraph: true,
+                className: "text-center text-black font-medium",
+              }}
             />
           </div>
+
+          {/* Symbol Input Grid */}
           <div className="grid grid-cols-3 gap-2">
-            <Field>
+            <Field className="space-y-1.5">
               <FieldLabel>
-                <Label>Symbol</Label>
+                <Label className="text-xs font-medium text-mid">Symbol</Label>
               </FieldLabel>
               <Input
                 type="text"
@@ -112,11 +125,15 @@ export default function CreateDimensionDialog({
                 onChange={(e) => {
                   setBase(e.target.value);
                 }}
+                className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
               />
             </Field>
-            <Field>
+
+            <Field className="space-y-1.5">
               <FieldLabel>
-                <Label>Subscript</Label>
+                <Label className="text-xs font-medium text-mid">
+                  Subscript
+                </Label>
               </FieldLabel>
               <Input
                 type="text"
@@ -124,11 +141,15 @@ export default function CreateDimensionDialog({
                 onChange={(e) => {
                   setSubscript(e.target.value);
                 }}
+                className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
               />
             </Field>
-            <Field>
+
+            <Field className="space-y-1.5">
               <FieldLabel>
-                <Label>Superscript</Label>
+                <Label className="text-xs font-medium text-mid">
+                  Superscript
+                </Label>
               </FieldLabel>
               <Input
                 type="text"
@@ -136,16 +157,19 @@ export default function CreateDimensionDialog({
                 onChange={(e) => {
                   setSuperscript(e.target.value);
                 }}
+                className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
               />
             </Field>
           </div>
         </FieldGroup>
 
-        <DialogFooter>
+        {/* Footer */}
+        <DialogFooter className="mt-8 flex justify-end gap-2">
           <Button
             onClick={() => {
               handleClose();
             }}
+            className="px-4 py-2 text-sm font-medium rounded-lg border border-light-grey bg-white text-dark hover:bg-surface transition-colors cursor-pointer"
           >
             Cancel
           </Button>
@@ -154,6 +178,11 @@ export default function CreateDimensionDialog({
             onClick={() => {
               handleSubmit();
             }}
+            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+              isFormValid
+                ? "bg-black text-white hover:bg-dark cursor-pointer"
+                : "bg-pale text-grey cursor-not-allowed"
+            }`}
           >
             Confirm
           </Button>

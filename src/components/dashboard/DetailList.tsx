@@ -14,49 +14,70 @@ export default function DetailList({
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
 
   return (
-    <div
-      className={
-        "h-auto w-full bg-white grid grid-cols-[25%_45%_10%_10%_10%] p-5 mb-5 transition duration-200 hover:shadow-lg rounded-xl"
-      }
-    >
+    <div className="group h-auto w-full bg-white grid grid-cols-[25%_45%_10%_10%_10%] p-5 mb-5 border border-gray-200 hover:border-black/20 hover:shadow-lg rounded-xl transition-all duration-200 items-center select-none">
+      {/* Name & IDs Column */}
       <div
-        className="h-full w-full px-3 cursor-pointer"
+        className="h-full w-full px-3 cursor-pointer flex flex-col justify-center space-y-1"
         onClick={(e) => {
           e.stopPropagation();
           onClick(detail.id);
         }}
       >
-        <p className="font-medium wrap-break-word">{detail.name}</p>
-        <p className="text-xs">ID: {detail.id}</p>
+        <p className="font-bold text-black text-sm wrap-break-word group-hover:text-black transition-colors">
+          {detail.name}
+        </p>
+        <p className="text-[11px] text-mid font-mono truncate">
+          ID: {detail.id}
+        </p>
         {detail.configurationId && (
-          <p className="text-xs">Configuration ID: {detail.configurationId}</p>
+          <p className="text-[11px] text-mid font-mono truncate">
+            Configuration ID: {detail.configurationId}
+          </p>
         )}
       </div>
-      <div className="px-3 wrap-break-word">
-        <p>{detail.description}</p>
+
+      {/* Description Column */}
+      <div
+        className="px-3 wrap-break-word cursor-pointer"
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick(detail.id);
+        }}
+      >
+        <p className="text-xs text-mid leading-relaxed line-clamp-2">
+          {detail.description}
+        </p>
       </div>
-      <div className="px-3 items-center content-center">
-        <p className="text-center text-sm">
+
+      {/* Last Modified Date */}
+      <div className="px-3 flex items-center justify-center">
+        <p className="text-center text-xs font-medium text-mid">
           {formatDate(detail.lastModifiedDate)}
         </p>
       </div>
-      <div className="px-3 justify-center content-center">
-        <p className="text-center text-sm">{formatDate(detail.createdDate)}</p>
+
+      {/* Created Date */}
+      <div className="px-3 flex items-center justify-center">
+        <p className="text-center text-xs font-medium text-mid">
+          {formatDate(detail.createdDate)}
+        </p>
       </div>
 
       {/* Delete Button */}
-      <div className="mx-auto my-auto">
+      <div className="flex items-center justify-center">
         <button
-          className="opacity-0 hover:opacity-100 transition duration-400 cursor-pointer"
+          className="opacity-0 group-hover:opacity-100 p-2  text-light-grey hover:text-red-500 transition-all duration-200 cursor-pointer"
           onClick={(e) => {
             e.stopPropagation();
             setOpenDeleteDialog(true);
           }}
+          title="Delete"
         >
-          <Trash2 className="text-rose-400 " />
+          <Trash2 className="w-4 h-4" />
         </button>
       </div>
 
+      {/* Delete Dialog */}
       <DeleteDialog
         type={detail.configurationId ? "Project" : "Configuration"}
         itemName={detail.name}

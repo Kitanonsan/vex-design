@@ -31,13 +31,13 @@ export default function ParameterExpression({
     >
       {/* Parameter variable name */}
       <div className="p-2">
-        <p className="text-center text-xs text-grey wrap-break-word opacity-80">
-          {parameterVariableName}
+        <p className="text-center text-xs font-mono text-grey wrap-break-word opacity-80 select-none">
+          [{parameterVariableName}]
         </p>
       </div>
 
       {/* Parameter symbol */}
-      <div className="p-2">
+      <div className="p-2 select-none">
         <KatexSymbol
           symbol={parameterSymbol}
           option={{ renderParagraph: true, className: "text-center" }}
@@ -46,7 +46,7 @@ export default function ParameterExpression({
 
       {/* Equal symbol */}
       <div>
-        <p className="text-center">=</p>
+        <p className="text-center select-none">=</p>
       </div>
 
       {/* Coding section */}

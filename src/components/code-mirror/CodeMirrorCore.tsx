@@ -87,16 +87,7 @@ const BASE_EXTENSIONS: Extension[] = [
   EditorView.lineWrapping,
 ];
 
-export default function CodeMirrorCore({
-  value,
-  setValue,
-  fontSize = "14px",
-  parameterVariables = [],
-  edgeVariable,
-  portVariables = [],
-  previousParameter = false,
-  className = "",
-}: {
+interface CodeMirrorCoreProps {
   value: string;
   setValue: (value: string) => void;
   fontSize?: string;
@@ -105,7 +96,18 @@ export default function CodeMirrorCore({
   portVariables?: string[];
   previousParameter?: boolean;
   className?: string;
-}) {
+}
+
+function CodeMirrorCoreComponent({
+  value,
+  setValue,
+  fontSize = "14px",
+  parameterVariables = [],
+  edgeVariable,
+  portVariables = [],
+  previousParameter = false,
+  className = "",
+}: CodeMirrorCoreProps) {
   const extensions = useMemo(() => {
     const options = [
       ...MATH_FUNCTIONS.map((fn) => ({
@@ -147,7 +149,6 @@ export default function CodeMirrorCore({
         boost: 8,
       })),
 
-      // Combination of port and parameter such as port1.d_x
       ...portVariables.flatMap((port) =>
         parameterVariables.map((parameter) => ({
           label: `${port}.${parameter}`,
@@ -156,7 +157,6 @@ export default function CodeMirrorCore({
         })),
       ),
 
-      // If previous option true, offer autocompletions for referencing previous state parameter
       ...(previousParameter
         ? [
             {
@@ -199,17 +199,49 @@ export default function CodeMirrorCore({
         }),
       ],
     ];
-  }, [parameterVariables, edgeVariable, portVariables, previousParameter]);
+  }, [
+    parameterVariables,
+    edgeVariable,
+    portVariables,
+    previousParameter,
+    fontSize,
+  ]);
 
   return (
     <ReactCodeMirror
       className={className}
       value={value}
-      onChange={(value) => {
-        setValue(value);
+      onChange={(val) => {
+        setValue(val);
       }}
       basicSetup={false}
       extensions={extensions}
     />
   );
 }
+
+const arePropsEqual = (
+  prevProps: CodeMirrorCoreProps,
+  nextProps: CodeMirrorCoreProps,
+): boolean => {
+  return Boolean(
+    prevProps.value === nextProps.value &&
+    prevProps.fontSize === nextProps.fontSize &&
+    prevProps.edgeVariable === nextProps.edgeVariable &&
+    prevProps.previousParameter === nextProps.previousParameter &&
+    prevProps.className === nextProps.className &&
+    prevProps.parameterVariables?.length ===
+      nextProps.parameterVariables?.length &&
+    prevProps.parameterVariables?.every(
+      (val, index) => val === nextProps.parameterVariables?.[index],
+    ) &&
+    prevProps.portVariables?.length === nextProps.portVariables?.length &&
+    prevProps.portVariables?.every(
+      (val, index) => val === nextProps.portVariables?.[index],
+    ),
+  );
+};
+
+const CodeMirrorCore = React.memo(CodeMirrorCoreComponent, arePropsEqual);
+
+export default CodeMirrorCore;

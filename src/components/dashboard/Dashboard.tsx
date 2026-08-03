@@ -55,48 +55,73 @@ export default function Dashboard({
   return (
     <div className="flex flex-col h-full w-full p-10 scrollbar-gutter-stable overflow-y-auto  bg-surface ">
       {/* Header Section (View control, Sort control, Import, and Create.) */}
-      <div className="flex-none h-40 w-full grid grid-cols-[50%_50%] bg-light-grey mb-5">
-        {/* Header */}
-        <div className="grid grid-rows-2 gap-1">
-          <div className="content-center pl-5 pt-2">
-            <p className="text-4xl text-left">{name}</p>
-          </div>
-          {/* Layout control */}
-          <div className="grid grid-cols-[10%_10%_80%]">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                if (view !== "Card") {
-                  setView("Card");
-                }
-              }}
-            >
-              <LayoutGrid className={`${view === "Card" ? "bg-white" : ""}`} />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                if (view !== "List") {
-                  setView("List");
-                }
-              }}
-            >
-              <TextAlignJustify
-                className={`${view === "List" ? "bg-white" : ""}`}
-              />
-            </button>
-            {/* Sort control */}
+      <div className="flex-none w-full flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-surface border-b border-pale mb-6 select-none">
+        {/* Header Title & Controls Group */}
+        <div className="flex flex-col gap-4 w-full md:w-auto">
+          {/* Section Title */}
+          <h1 className="text-2xl font-bold text-black tracking-tight">
+            {name}
+          </h1>
+
+          {/* Controls Row (Layout + Sort) */}
+          <div className="flex items-center gap-3">
+            {/* View Toggle Buttons */}
+            <div className="flex items-center p-1 bg-white border border-pale rounded-lg shadow-xs">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (view !== "Card") {
+                    setView("Card");
+                  }
+                }}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  view === "Card"
+                    ? "bg-black text-white"
+                    : "text-mid hover:text-black hover:bg-surface"
+                }`}
+                title="Card View"
+              >
+                <LayoutGrid className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (view !== "List") {
+                    setView("List");
+                  }
+                }}
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  view === "List"
+                    ? "bg-black text-white"
+                    : "text-mid hover:text-black hover:bg-surface"
+                }`}
+                title="List View"
+              >
+                <TextAlignJustify className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Sort Select Control */}
             <Select
               value={sort}
               onValueChange={(v) => setSort(v as SortOption)}
             >
-              <SelectTrigger className="w-full max-w-50">
+              <SelectTrigger className="w-48 h-9 px-3 rounded-lg border border-light-grey bg-white text-black text-xs font-medium focus:border-black focus:outline-none transition-colors">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent position="popper">
+              <SelectContent
+                position="popper"
+                className="bg-white border border-pale rounded-lg shadow-md"
+              >
                 <SelectGroup>
                   {sortOptions.map((sort) => (
-                    <SelectItem key={sort.value} value={sort.value}>
+                    <SelectItem
+                      key={sort.value}
+                      value={sort.value}
+                      className="text-xs text-black cursor-pointer hover:bg-surface"
+                    >
                       {sort.label}
                     </SelectItem>
                   ))}
@@ -105,9 +130,13 @@ export default function Dashboard({
             </Select>
           </div>
         </div>
-        {/* Creat Button */}
-        <div className="flex items-center justify-end px-8">
-          <Button className="w-50 max-w-50" onClick={() => setDialogOpen(true)}>
+
+        {/* Create Button */}
+        <div className="flex items-center self-end md:self-center">
+          <Button
+            onClick={() => setDialogOpen(true)}
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-black text-white hover:bg-dark cursor-pointer transition-colors shadow-sm"
+          >
             + {name}
           </Button>
         </div>

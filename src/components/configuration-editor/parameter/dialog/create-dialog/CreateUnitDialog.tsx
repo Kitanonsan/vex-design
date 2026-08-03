@@ -129,6 +129,7 @@ export default function CreateUnitDialog({
 
   return (
     <>
+      {/* Create Unit Dialog */}
       <Dialog
         open={open}
         onOpenChange={(open) => {
@@ -137,73 +138,94 @@ export default function CreateUnitDialog({
           }
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create Unit</DialogTitle>
+        <DialogContent className="w-lg bg-white border border-pale rounded-xl shadow-lg p-6 select-none">
+          {/* Header */}
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-lg font-bold text-black">
+              Create Unit
+            </DialogTitle>
           </DialogHeader>
 
-          <FieldGroup>
-            <Field>
+          {/* Form Fields */}
+          <FieldGroup className="space-y-4">
+            {/* Name Field */}
+            <Field className="space-y-1.5">
               <FieldLabel>
-                <Label>Name</Label>
+                <Label className="text-sm font-medium text-mid">Name</Label>
               </FieldLabel>
               <Input
                 value={unitName}
                 onChange={(e) => {
                   setUnitName(e.target.value);
                 }}
+                className="w-full h-9 px-3 rounded-lg border border-light-grey bg-white text-black text-sm focus:border-black focus:outline-none transition-colors"
               />
             </Field>
 
-            <div>
+            {/* Symbol Preview Box */}
+            <div className="p-3 bg-surface border border-pale rounded-lg items-center justify-center min-h-12">
               <KatexSymbol
                 symbol={unitSymbol}
                 isValid={(valid: boolean) => {
                   setKatexValid(valid);
                 }}
-                option={{ renderParagraph: true, className: "text-center" }}
+                option={{
+                  renderParagraph: true,
+                  className: "text-center text-black font-medium",
+                }}
               />
             </div>
 
+            {/* Symbol Input Grid */}
             <div className="grid grid-cols-3 gap-2">
-              <Field>
+              <Field className="space-y-1.5">
                 <FieldLabel>
-                  <Label>Symbol</Label>
+                  <Label className="text-xs font-medium text-mid">Symbol</Label>
                 </FieldLabel>
                 <Input
                   value={base}
                   onChange={(e) => {
                     setBase(e.target.value);
                   }}
+                  className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
                 />
               </Field>
-              <Field>
+              <Field className="space-y-1.5">
                 <FieldLabel>
-                  <Label>Subscript</Label>
+                  <Label className="text-xs font-medium text-mid">
+                    Subscript
+                  </Label>
                 </FieldLabel>
                 <Input
                   value={subscript}
                   onChange={(e) => {
                     setSubscript(e.target.value);
                   }}
+                  className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
                 />
               </Field>
-              <Field>
+              <Field className="space-y-1.5">
                 <FieldLabel>
-                  <Label>Superscript</Label>
+                  <Label className="text-xs font-medium text-mid">
+                    Superscript
+                  </Label>
                 </FieldLabel>
                 <Input
                   value={superscript}
                   onChange={(e) => {
                     setSuperscript(e.target.value);
                   }}
+                  className="w-full h-9 px-2.5 rounded-lg border border-light-grey bg-white text-black text-sm text-center focus:border-black focus:outline-none transition-colors"
                 />
               </Field>
             </div>
 
-            <Field>
+            {/* Conversion Factor Field */}
+            <Field className="space-y-1.5">
               <FieldLabel>
-                <Label>Conversion Factor</Label>
+                <Label className="text-sm font-medium text-mid">
+                  Conversion Factor
+                </Label>
               </FieldLabel>
               <Input
                 type="text"
@@ -212,79 +234,100 @@ export default function CreateUnitDialog({
                 onChange={(e) => {
                   setConversionFactor(e.target.value);
                 }}
+                className="w-full h-9 px-3 rounded-lg border border-light-grey bg-white text-black text-sm font-mono focus:border-black focus:outline-none transition-colors"
               />
             </Field>
 
-            <Field orientation="horizontal">
+            {/* Allow Prefix Checkbox */}
+            <Field
+              orientation="horizontal"
+              className="flex items-center gap-2 pt-1"
+            >
               <Checkbox
                 checked={isPrefixable}
                 onCheckedChange={(checked) => setIsPrefixable(checked === true)}
+                className="rounded border-light-grey text-black focus:ring-black cursor-pointer"
               />
               <FieldLabel>
                 <Label
-                  className={`${isPrefixable ? "opacity-100" : "opacity-60"}`}
+                  className={`text-sm transition-opacity ${
+                    isPrefixable
+                      ? "opacity-100 font-medium text-black"
+                      : "opacity-60 text-mid"
+                  }`}
                 >
                   Allow prefix
                 </Label>
               </FieldLabel>
             </Field>
 
-            <Field>
-              <FieldLabel className="justify-between">
-                <Label>Derived Dimension</Label>
+            {/* Derived Dimension List Field */}
+            <Field className="space-y-2 pt-2">
+              <FieldLabel className="flex items-center justify-between">
+                <Label className="text-sm font-medium text-mid">
+                  Derived Dimension
+                </Label>
                 <Button
                   onClick={() => {
                     setOpenSelect(true);
                   }}
+                  className="px-2.5 py-1 text-xs font-medium rounded-md bg-pale text-black hover:bg-light-grey transition-colors cursor-pointer"
                 >
                   + Dimension
                 </Button>
               </FieldLabel>
 
-              <div className="h-auto max-h-50 overflow-x-auto scrollbar-gutter-stable">
+              <div className="h-auto max-h-48 overflow-x-hidden overflow-y-auto scrollbar-gutter-stable pr-5 space-y-2 ">
                 {dimensions.map((dimension, index) => (
                   <div
                     key={dimension.dimensionId}
-                    className="grid grid-cols-[40%_40%_20%] gap-4 overflow-x-hidden items-center mb-3"
+                    className="w-full grid grid-cols-[40%_40%_20%] gap-2 items-center "
                   >
-                    <KatexSymbol
-                      symbol={
-                        configuration
-                          ?.getDimensionRegistry()
-                          ?.get(dimension.dimensionId)?.symbol ?? ""
-                      }
-                      option={{
-                        renderParagraph: true,
-                        className: "text-center",
-                      }}
-                    />
+                    <div className="justify-center items-center">
+                      <KatexSymbol
+                        symbol={
+                          configuration
+                            ?.getDimensionRegistry()
+                            ?.get(dimension.dimensionId)?.symbol ?? ""
+                        }
+                        option={{
+                          renderParagraph: true,
+                          className: "text-center text-black font-medium",
+                        }}
+                      />
+                    </div>
 
                     <Input
                       value={dimensions[index].exponent}
                       onChange={(e) => {
                         updateExponent(index, e.target.value);
                       }}
+                      className="w-full h-8 px-2 rounded-md border border-light-grey bg-white text-black text-sm text-center font-mono focus:border-black focus:outline-none transition-colors"
                     />
 
-                    <button
-                      className="opacity-0 hover:opacity-100 cursor-pointer"
-                      onClick={() => {
-                        deleteDimensionEntry(index);
-                      }}
-                    >
-                      <Trash2 />
-                    </button>
+                    <div className="flex justify-center items-center">
+                      <button
+                        className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md"
+                        onClick={() => {
+                          deleteDimensionEntry(index);
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4 font-bold" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </Field>
           </FieldGroup>
 
-          <DialogFooter>
+          {/* Footer */}
+          <DialogFooter className="mt-8 flex justify-end gap-2">
             <Button
               onClick={() => {
                 handleClose();
               }}
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-light-grey bg-white text-dark hover:bg-surface transition-colors cursor-pointer"
             >
               Cancel
             </Button>
@@ -293,6 +336,11 @@ export default function CreateUnitDialog({
                 handleSubmit();
               }}
               disabled={!isFormValid}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                isFormValid
+                  ? "bg-black text-white hover:bg-dark cursor-pointer"
+                  : "bg-pale text-grey cursor-not-allowed"
+              }`}
             >
               Confirm
             </Button>
@@ -300,6 +348,7 @@ export default function CreateUnitDialog({
         </DialogContent>
       </Dialog>
 
+      {/* Select Dimension Modal */}
       <Dialog
         open={openSelect}
         onOpenChange={(open) => {
@@ -309,12 +358,15 @@ export default function CreateUnitDialog({
           }
         }}
       >
-        <DialogContent className="h-120 w-full">
-          <DialogHeader>
-            <DialogTitle>Add Dimension</DialogTitle>
+        <DialogContent className="h-120 w-full max-w-md bg-white border border-pale rounded-xl shadow-lg p-6 select-none flex flex-col justify-between">
+          <DialogHeader className="mb-2">
+            <DialogTitle className="text-lg font-bold text-black">
+              Add Dimension
+            </DialogTitle>
           </DialogHeader>
 
-          <div className="h-90 overflow-y-auto scrollbar-gutter-stable">
+          {/* List Container */}
+          <div className="h-80 overflow-y-auto scrollbar-gutter-stable pr-2 space-y-2">
             {configuration
               ?.getDimensionRegistry()
               ?.getDimensions()
@@ -324,36 +376,40 @@ export default function CreateUnitDialog({
                     (exist) => exist.dimensionId === dimension.id,
                   ),
               )
-              .map((availableDimension) => (
-                <div
-                  key={availableDimension.id}
-                  className={`
-                    ${
-                      selectDimension === availableDimension.id
-                        ? "text-black"
-                        : "text-light-grey opacity-90"
-                    } overflow-x-auto grid grid-cols-2 gap-3 cursor-pointer mb-4`}
-                  onClick={() => {
-                    setSelectDimension(availableDimension.id);
-                  }}
-                >
-                  <KatexSymbol
-                    symbol={availableDimension.symbol}
-                    className="text-center"
-                  />
-                  <p className="text-center wrap-break-word">
-                    [{availableDimension.name}]
-                  </p>
-                </div>
-              ))}
+              .map((availableDimension) => {
+                const isSelected = selectDimension === availableDimension.id;
+                return (
+                  <div
+                    key={availableDimension.id}
+                    className={`grid grid-cols-2 gap-3 p-2.5 rounded-lg border cursor-pointer transition-all items-center ${
+                      isSelected
+                        ? "border-black bg-surface text-black font-medium shadow-sm"
+                        : "border-pale text-mid hover:bg-surface hover:text-black"
+                    }`}
+                    onClick={() => {
+                      setSelectDimension(availableDimension.id);
+                    }}
+                  >
+                    <KatexSymbol
+                      symbol={availableDimension.symbol}
+                      className="text-center"
+                    />
+                    <p className="text-center text-sm wrap-break-word">
+                      [{availableDimension.name}]
+                    </p>
+                  </div>
+                );
+              })}
           </div>
 
-          <DialogFooter>
+          {/* Modal Footer */}
+          <DialogFooter className="pt-4 flex justify-end gap-2 border-t border-pale">
             <Button
               onClick={() => {
                 setSelectDimension("");
                 setOpenSelect(false);
               }}
+              className="px-4 py-2 text-sm font-medium rounded-lg border border-light-grey bg-white text-dark hover:bg-surface transition-colors cursor-pointer"
             >
               Cancel
             </Button>
@@ -364,6 +420,11 @@ export default function CreateUnitDialog({
                 setSelectDimension("");
                 setOpenSelect(false);
               }}
+              className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
+                selectDimension !== ""
+                  ? "bg-black text-white hover:bg-dark cursor-pointer"
+                  : "bg-pale text-grey cursor-not-allowed"
+              }`}
             >
               Confirm
             </Button>

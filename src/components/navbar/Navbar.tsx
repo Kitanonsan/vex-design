@@ -65,7 +65,7 @@ export function Navbar() {
 
       {/* Project Editor Page */}
       {isProjectEditor && (
-        <div className="flex flex-row gap-4">
+        <div className="flex flex-row gap-4 font-bold">
           <div>
             <button
               className={`text-white rounded-sm opacity-50 opacity-${isProjectDirty || isConfigurationDirty ? 100 : 50} 
@@ -103,7 +103,7 @@ export function Navbar() {
 
       {/* Configuration Editor Page */}
       {isConfigurationEditor && (
-        <div className="flex flex-row gap-4">
+        <div className="flex flex-row gap-4 font-bold">
           <div>
             <button
               className={`text-white rounded-sm opacity-50 opacity-${isProjectDirty || isConfigurationDirty ? 100 : 50} 

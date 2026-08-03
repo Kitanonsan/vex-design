@@ -40,27 +40,39 @@ export default function DeleteDialog({
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Delete {type}</DialogTitle>
+      <DialogContent className="sm:max-w-md bg-white border border-pale rounded-2xl p-6 shadow-xl select-none">
+        {/* Dialog Header */}
+        <DialogHeader className="mb-2">
+          <DialogTitle className="text-xl font-bold text-black tracking-tight">
+            Delete {type}
+          </DialogTitle>
         </DialogHeader>
-        <div className="overflow-y-auto">
-          <p className="wrap-break-word">Delete {itemName} ?</p>
+
+        {/* Message Body */}
+        <div className="my-2 p-3 rounded-xl  overflow-y-auto">
+          <p className="text-sm text-dark leading-relaxed wrap-break-word">
+            Are you sure you want to delete
+            <span className="font-bold text-black">"{itemName}"</span> ?
+          </p>
         </div>
-        <DialogFooter>
+
+        {/* Dialog Footer Actions */}
+        <DialogFooter className="mt-4 flex justify-end gap-2 pt-2 ">
           <Button
             onClick={() => {
               handleClose();
             }}
+            className="px-4 py-2 text-xs font-medium rounded-lg border border-pale bg-white text-dark hover:bg-surface transition-colors cursor-pointer"
           >
-            Close
+            Cancel
           </Button>
           <Button
             onClick={() => {
               handleDelete();
             }}
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors cursor-pointer shadow-sm"
           >
-            Confirm
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>

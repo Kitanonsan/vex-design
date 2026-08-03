@@ -8,10 +8,10 @@ export type SortOption =
   | "Modified-Old-New";
 
 export const sortOptions: { label: string; value: SortOption }[] = [
-  { label: "Name-A-Z", value: "Name-A-Z" },
-  { label: "Name-Z-A", value: "Name-Z-A" },
-  { label: "Created-New-Old", value: "Created-New-Old" },
-  { label: "Created-Old-New", value: "Created-Old-New" },
-  { label: "Modified-New-Old", value: "Modified-New-Old" },
-  { label: "Modified-Old-New", value: "Modified-Old-New" },
+  { label: "Name (A to Z)", value: "Name-A-Z" },
+  { label: "Name (Z to A)", value: "Name-Z-A" },
+  { label: "Date Created (Newest)", value: "Created-New-Old" },
+  { label: "Date Created (Oldest)", value: "Created-Old-New" },
+  { label: "Date Modified (Newest)", value: "Modified-New-Old" },
+  { label: "Date Modified (Oldest)", value: "Modified-Old-New" },
 ];

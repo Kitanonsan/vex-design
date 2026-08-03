@@ -3,7 +3,7 @@ import { useConfigurationStore } from "@/stores/configuration/useConfigurationSt
 import { useConfigurationEditorStore } from "@/stores/editor/useConfigurationEditor";
 import React, { useState } from "react";
 import CreateComponentDialog from "../dialog/component/CreateComponentDialog";
-import { Plus } from "lucide-react";
+import { Plus, ChevronDown, ChevronRight, CirclePlus } from "lucide-react";
 
 export default function ComponentList() {
   const { configuration, configurationState } = useConfigurationStore();
@@ -23,29 +23,38 @@ export default function ComponentList() {
   const [openCreate, setOpenCreate] = useState(false);
 
   return (
-    <div className="h-full w-full">
-      <div className="justify-between">
-        <span>Component</span>
-        <button
-          onClick={() => {
-            setOpenCreate(true);
-          }}
-        >
-          <Plus />
-        </button>
+    <div className="h-full w-full bg-white p-3 rounded-xl border border-pale shadow-sm select-none">
+      {/* Header */}
+      <div className="flex h-10 justify-between mb-2 px-1 items-center border-b border-light-grey">
+        <span className="font-bold text-black text-base">Component</span>
+        <div className="flex-1 flex items-center justify-end">
+          <button
+            onClick={() => {
+              setOpenCreate(true);
+            }}
+            className="px-3 py-1 text-xs font-medium rounded-md bg-black text-white hover:bg-dark cursor-pointer transition-colors shadow-sm"
+          >
+            + Add
+          </button>
+        </div>
       </div>
-      <div className="h-190 w-full overflow-y-auto scrollbar-gutter-stable pr-4 bg-amber-50 ">
-        {/* Stater Component */}
+
+      {/* Component List */}
+      <div className="h-190 w-full overflow-y-auto scrollbar-gutter-stable pr-4">
+        {/* Starter Component */}
         <div className="my-2">
           <div>
-            <span
-              onClick={() => {
-                toggleGroup("Starter");
-              }}
-              className="cursor-pointer"
+            <div
+              onClick={() => toggleGroup("Starter")}
+              className="cursor-pointer font-bold text-black hover:text-dark flex items-center justify-between py-1"
             >
-              Starter
-            </span>
+              <span>Starter</span>
+              {collapsed.has("Starter") ? (
+                <ChevronRight className="w-4 h-4 text-grey" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-grey" />
+              )}
+            </div>
           </div>
           <div>
             {!collapsed.has("Starter") &&
@@ -61,7 +70,11 @@ export default function ComponentList() {
                     }}
                   >
                     <p
-                      className={`cursor-pointer wrap-break-word ${selectedComponentId === c.id ? "font-bold" : ""}`}
+                      className={`cursor-pointer wrap-break-word py-0.5 transition-colors ${
+                        selectedComponentId === c.id
+                          ? "font-bold text-black"
+                          : "text-mid hover:text-dark"
+                      }`}
                     >
                       {c.name}
                     </p>
@@ -73,14 +86,17 @@ export default function ComponentList() {
         {/* Transform Component */}
         <div className="my-2">
           <div>
-            <span
-              onClick={() => {
-                toggleGroup("Transform");
-              }}
-              className="cursor-pointer "
+            <div
+              onClick={() => toggleGroup("Transform")}
+              className="cursor-pointer font-bold text-black hover:text-dark flex items-center justify-between py-1"
             >
-              Transform
-            </span>
+              <span>Transform</span>
+              {collapsed.has("Transform") ? (
+                <ChevronRight className="w-4 h-4 text-grey" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-grey" />
+              )}
+            </div>
           </div>
           <div>
             {!collapsed.has("Transform") &&
@@ -96,7 +112,11 @@ export default function ComponentList() {
                     }}
                   >
                     <p
-                      className={`cursor-pointer wrap-break-word ${selectedComponentId === c.id ? "font-bold" : ""}`}
+                      className={`cursor-pointer wrap-break-word py-0.5 transition-colors ${
+                        selectedComponentId === c.id
+                          ? "font-bold text-black"
+                          : "text-mid hover:text-dark"
+                      }`}
                     >
                       {c.name}
                     </p>
@@ -108,12 +128,17 @@ export default function ComponentList() {
         {/* Terminator Component */}
         <div className="my-2">
           <div>
-            <span
+            <div
               onClick={() => toggleGroup("Terminator")}
-              className="cursor-pointer"
+              className="cursor-pointer font-bold text-black hover:text-dark flex items-center justify-between py-1"
             >
-              Terminator
-            </span>
+              <span>Terminator</span>
+              {collapsed.has("Terminator") ? (
+                <ChevronRight className="w-4 h-4 text-grey" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-grey" />
+              )}
+            </div>
             <div>
               {!collapsed.has("Terminator") &&
                 configuration
@@ -128,7 +153,11 @@ export default function ComponentList() {
                       }}
                     >
                       <p
-                        className={`cursor-pointer wrap-break-word ${selectedComponentId === c.id ? "font-bold" : ""}`}
+                        className={`cursor-pointer wrap-break-word py-0.5 transition-colors ${
+                          selectedComponentId === c.id
+                            ? "font-bold text-black"
+                            : "text-mid hover:text-dark"
+                        }`}
                       >
                         {c.name}
                       </p>
@@ -138,6 +167,7 @@ export default function ComponentList() {
           </div>
         </div>
       </div>
+
       <CreateComponentDialog
         open={openCreate}
         onClose={() => {

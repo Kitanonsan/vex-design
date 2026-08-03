@@ -13,7 +13,7 @@ export function Sidebar() {
   const isConfigurationEditor = pathname === "/configuration-editor";
 
   const { project } = useProjectStore();
-  const { configuration, updateConfigurationTime } = useConfigurationStore();
+  const { configuration, configurationState } = useConfigurationStore();
 
   return (
     <aside className="w-16 h-full bg-white border-r border-pale flex flex-col items-center py-8 gap-6 flex-none">

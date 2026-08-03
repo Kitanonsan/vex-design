@@ -1,6 +1,12 @@
 "use client";
 import React, { useMemo, useState } from "react";
-import { CirclePlus, Trash2 } from "lucide-react";
+import {
+  CirclePlus,
+  Trash,
+  Trash2,
+  ChevronDown,
+  ChevronRight,
+} from "lucide-react";
 import { useConfigurationStore } from "@/stores/configuration/useConfigurationStore";
 import { Dimension } from "@/core/entities/dimension/Dimension";
 import KatexSymbol from "@/components/katex/KatexSymbol";
@@ -27,26 +33,26 @@ function SectionHeader({
   const [openDialog, setOpenDialog] = useState(false);
 
   return (
-    <div className="flex flex-row h-16 w-full justify-between px-4">
+    <div className="flex flex-row h-16 w-full justify-between items-center px-4 bg-white border-b border-pale select-none">
       {/* Section name */}
-      <div className="flex-1 h-auto content-center">
-        <p>{name}</p>
+      <div className="flex-1 flex items-center">
+        <p className="text-base font-semibold text-black tracking-wide">
+          {name}
+        </p>
       </div>
 
       {/* Create button */}
-      <div className="flex-1 content-center place-items-end ">
-        <div>
-          <button
-            className=""
-            onClick={(e) => {
-              e.stopPropagation();
-              setOpenDialog(true);
-            }}
-          >
-            <CirclePlus />
-          </button>
-        </div>
+      <div className="flex-1 flex items-center justify-end">
+        <button
+          onClick={() => {
+            setOpenDialog(true);
+          }}
+          className="px-3 py-1 text-xs font-medium rounded-md bg-black text-white hover:bg-dark cursor-pointer transition-colors shadow-sm"
+        >
+          + Add
+        </button>
       </div>
+
       {/* Create dialog */}
       {dialog?.(openDialog, () => {
         setOpenDialog(false);
@@ -57,10 +63,10 @@ function SectionHeader({
 
 function DimensionDetail({ dimension }: { dimension: Dimension }) {
   return (
-    <div className="w-full grid grid-cols-[10%_45%_45%] gap-2 items-center mt-3 mb-3">
+    <div className="w-full grid grid-cols-[10%_45%_45%] gap-2 items-center mt-3 mb-3 select-none">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 cursor-pointer transition duration-600">
+        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
           <Trash2 className="font-bold" />
         </button>
       </div>
@@ -79,7 +85,9 @@ function DimensionDetail({ dimension }: { dimension: Dimension }) {
 
       {/* Dimension name */}
       <div className="">
-        <p className="text-center wrap-break-word px-2">{dimension.name}</p>
+        <p className="text-center text-sm font-bold text-black wrap-break-word px-2">
+          {dimension.name}
+        </p>
       </div>
     </div>
   );
@@ -87,11 +95,11 @@ function DimensionDetail({ dimension }: { dimension: Dimension }) {
 
 function UnitDetail({ unit }: { unit: Unit }) {
   return (
-    <div className="w-full grid grid-cols-[5%_30%_30%_25%_10%] gap-1 items-center mt-3 mb-3">
+    <div className="w-full grid grid-cols-[5%_30%_30%_25%_10%] gap-1 items-center mt-3 mb-3 pr-8">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 cursor-pointer transition duration-300">
-          <Trash2 className="" />
+        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
+          <Trash2 className="font-bold" />
         </button>
       </div>
 
@@ -109,19 +117,25 @@ function UnitDetail({ unit }: { unit: Unit }) {
 
       {/* Unit name */}
       <div className="">
-        <p className="text-center wrap-break-word px-2">{unit.name}</p>
+        <p className="text-center text-sm font-bold text-black wrap-break-word px-2 ">
+          {unit.name}
+        </p>
       </div>
 
       {/* Unit conversion factor*/}
       <div className="">
-        <p className="text-center wrap-break-word px-2">
+        <p className="text-center text-sm text-black wrap-break-word px-2 ">
           {unit.conversionFactor}
         </p>
       </div>
 
       {/* Unit prefixable property */}
       <div className="">
-        <p className="text-center wrap-break-word px-2 text-xs">
+        <p
+          className={`text-center text-xs px-2 py-0.5 rounded-full font-medium ${
+            unit.isPrefixable ? "text-green-400 bg-gray-50" : "text-grey"
+          }`}
+        >
           {unit.isPrefixable ? "Yes" : "No"}
         </p>
       </div>
@@ -171,27 +185,44 @@ function UnitList({
   };
 
   return (
-    <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto pr-4">
-      {unitsGroupByDimension.map(([group, units]) => (
-        <div key={group} className="w-full">
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleGroup(group);
-            }}
-          >
-            <KatexDimensionFormula
-              dimensionFormula={group}
-              option={{
-                renderParagraph: true,
-                className: " cursor-pointer",
+    <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto select-none space-y-3">
+      {unitsGroupByDimension.map(([group, units]) => {
+        const isCollapsed = collapsed.has(group);
+        return (
+          <div key={group} className="w-full">
+            {/* Accordion Header */}
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleGroup(group);
               }}
-            />
+              className="grid grid-cols-[95%_5%] w-full items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-surface transition-colors"
+            >
+              <KatexDimensionFormula
+                dimensionFormula={group}
+                option={{
+                  renderParagraph: true,
+                  className: "font-bold text-black text-base",
+                }}
+              />
+              {isCollapsed ? (
+                <ChevronRight className="w-4 h-4 text-grey" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-grey" />
+              )}
+            </div>
+
+            {/* Unit Details List */}
+            {!isCollapsed && (
+              <div className="pt-1 space-y-1">
+                {units.units.map((unit) => (
+                  <UnitDetail key={unit.id} unit={unit} />
+                ))}
+              </div>
+            )}
           </div>
-          {!collapsed.has(group) &&
-            units.units.map((unit) => <UnitDetail key={unit.id} unit={unit} />)}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -204,11 +235,11 @@ function ParameterDetail({
   unitRegistry: UnitRegistry;
 }) {
   return (
-    <div className="w-full grid grid-cols-[5%_10%_20%_20%_25%_20%] gap-1 items-center mt-3 mb-3">
+    <div className="w-full grid grid-cols-[5%_10%_20%_20%_25%_20%] gap-1 items-center mt-3 mb-3 pr-8">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 cursor-pointer transition duration-300">
-          <Trash2 className="" />
+        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
+          <Trash2 className="font-bold" />
         </button>
       </div>
 
@@ -226,22 +257,26 @@ function ParameterDetail({
 
       {/* Parameter name */}
       <div className="">
-        <p className="text-center wrap-break-word px-2">{parameter.name}</p>
+        <p className="text-center text-sm text-black font-bold wrap-break-word px-2">
+          {parameter.name}
+        </p>
       </div>
 
       {/* Parameter variable name*/}
       <div className="">
-        <p className="text-center wrap-break-word px-2">
+        <p className="text-center text-sm text-dark font-mono wrap-break-word px-2">
           {parameter.variableName}
         </p>
       </div>
 
       {/* Parameter description*/}
       <div className="">
-        <p className="wrap-break-word px-2">{parameter.getDescription()}</p>
+        <p className="text-center text-xs text-mid wrap-break-word px-2">
+          {parameter.getDescription()}
+        </p>
       </div>
 
-      {/* Parameter symbol */}
+      {/* Parameter unit */}
       <div className="items-center">
         <KatexUnit
           unit={parameter.derivedUnit}
@@ -295,27 +330,44 @@ function ParameterList({
   };
 
   return (
-    <div className="h-190 w-full overflow-y-auto overflow-x-hidden scrollbar-gutter-stable pr-10">
-      {parametersGroup.map(([group, parameters]) => (
-        <div key={group} className="w-full">
-          <div
-            onClick={(e) => {
-              e.stopPropagation();
-              toggleGroup(group);
-            }}
-          >
-            <p className="cursor-pointer">{group}</p>
+    <div className="h-190 w-full overflow-y-auto overflow-x-hidden scrollbar-gutter-stable  select-none space-y-3">
+      {parametersGroup.map(([group, parameters]) => {
+        const isCollapsed = collapsed.has(group);
+        return (
+          <div key={group} className="w-full">
+            {/* Accordion Header */}
+            <div
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleGroup(group);
+              }}
+              className="grid grid-cols-[95%_5%] items-center p-2 rounded-lg cursor-pointer hover:bg-surface transition-colors"
+            >
+              <p className="font-semibold text-black text-base wrap-break-word">
+                {group}
+              </p>
+              {isCollapsed ? (
+                <ChevronRight className="w-4 h-4 text-grey" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-grey" />
+              )}
+            </div>
+
+            {/* Parameter Details List */}
+            {!isCollapsed && (
+              <div className="pt-1 space-y-1">
+                {parameters.parameters.map((parameter) => (
+                  <ParameterDetail
+                    key={parameter.id}
+                    parameter={parameter}
+                    unitRegistry={unitRegistry}
+                  />
+                ))}
+              </div>
+            )}
           </div>
-          {!collapsed.has(group) &&
-            parameters.parameters.map((parameter) => (
-              <ParameterDetail
-                key={parameter.id}
-                parameter={parameter}
-                unitRegistry={unitRegistry}
-              />
-            ))}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -336,7 +388,7 @@ export default function ParameterContent() {
             )}
           />
           {/* List */}
-          <div className="flex-1 w-full h-full bg-green-50 p-2 ">
+          <div className="flex-1 w-full h-full p-2 ">
             <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto pr-4">
               {configuration ? (
                 configuration
@@ -364,7 +416,7 @@ export default function ParameterContent() {
             )}
           />
           {/* List */}
-          <div className="flex-1 w-full h-full bg-green-50 p-2">
+          <div className="flex-1 w-full h-full p-2">
             {configuration ? (
               <UnitList
                 unitRegistry={configuration.getUnitRegistry()}
@@ -388,7 +440,7 @@ export default function ParameterContent() {
             )}
           />
           {/* Parameter list*/}
-          <div className="flex-1 w-full h-auto bg-green-50">
+          <div className="flex-1 w-full h-auto p-2">
             {configuration ? (
               <ParameterList
                 parameterRegistry={configuration.getParameterRegistry()}

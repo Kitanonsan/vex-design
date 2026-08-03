@@ -22,9 +22,15 @@ export default function page() {
       className="w-full h-full p-5"
     >
       <TabsList>
-        <TabsTrigger value="Parameter">Parameter</TabsTrigger>
-        <TabsTrigger value="Edge">Edge</TabsTrigger>
-        <TabsTrigger value="Component">Component</TabsTrigger>
+        <TabsTrigger value="Parameter" className="font-bold cursor-pointer">
+          Parameter
+        </TabsTrigger>
+        <TabsTrigger value="Edge" className="font-bold cursor-pointer">
+          Edge
+        </TabsTrigger>
+        <TabsTrigger value="Component" className="font-bold cursor-pointer">
+          Component
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="Parameter">
         <ParameterContent />

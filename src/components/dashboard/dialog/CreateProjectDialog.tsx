@@ -96,15 +96,22 @@ export default function CreateProjectDialog({
         }
       }}
     >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Create Project</DialogTitle>
+      <DialogContent className="sm:max-w-md bg-white border border-pale rounded-2xl p-6 shadow-xl select-none">
+        {/* Dialog Header */}
+        <DialogHeader className="mb-4">
+          <DialogTitle className="text-xl font-bold text-black tracking-tight">
+            Create Project
+          </DialogTitle>
         </DialogHeader>
 
-        <FieldGroup>
-          <Field>
+        {/* Form Fields */}
+        <FieldGroup className="space-y-4">
+          {/* Project Name Field */}
+          <Field className="flex flex-col space-y-1.5">
             <FieldLabel>
-              <Label>Name</Label>
+              <Label className="text-xs font-semibold text-black uppercase tracking-wider">
+                Name
+              </Label>
             </FieldLabel>
             <Input
               type="text"
@@ -112,11 +119,16 @@ export default function CreateProjectDialog({
               onChange={(e) => {
                 setProjectName(e.target.value);
               }}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-light-grey bg-white text-black placeholder:text-light-grey focus:border-black focus:outline-none transition-colors"
             />
           </Field>
-          <Field>
+
+          {/* Configuration Select Field */}
+          <Field className="flex flex-col space-y-1.5">
             <FieldLabel>
-              <Label>Configuration</Label>
+              <Label className="text-xs font-semibold text-black uppercase tracking-wider">
+                Configuration
+              </Label>
             </FieldLabel>
             <Select
               value={configurationId}
@@ -124,13 +136,20 @@ export default function CreateProjectDialog({
                 setConfigurationId(v);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full h-10 px-3 rounded-lg border border-light-grey bg-white text-black text-sm focus:border-black focus:outline-none transition-colors">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent position="popper">
+              <SelectContent
+                position="popper"
+                className="bg-white border border-pale rounded-xl shadow-lg my-1"
+              >
                 <SelectGroup>
                   {configurationList.map((detail) => (
-                    <SelectItem key={detail.id} value={detail.id}>
+                    <SelectItem
+                      key={detail.id}
+                      value={detail.id}
+                      className="text-sm text-black cursor-pointer hover:bg-surface rounded-lg px-2 py-1.5"
+                    >
                       {detail.name}
                     </SelectItem>
                   ))}
@@ -140,11 +159,13 @@ export default function CreateProjectDialog({
           </Field>
         </FieldGroup>
 
-        <DialogFooter>
+        {/* Dialog Footer Actions */}
+        <DialogFooter className="mt-6 flex justify-end gap-2 pt-2 border-t border-pale">
           <Button
             onClick={() => {
               handleClose();
             }}
+            className="px-4 py-2 text-xs font-medium rounded-lg border border-pale bg-white text-dark hover:bg-surface transition-colors cursor-pointer"
           >
             Close
           </Button>
@@ -153,6 +174,7 @@ export default function CreateProjectDialog({
             onClick={() => {
               handleCreate();
             }}
+            className="px-4 py-2 text-xs font-medium rounded-lg bg-black text-white hover:bg-dark disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shadow-sm"
           >
             Create
           </Button>
