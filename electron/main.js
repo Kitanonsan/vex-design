@@ -15,7 +15,6 @@ const PROJECT_DIR = path.join(USER_DATA, "projects");
 
 // --- Setup Directories --- //
 function ensureDirectories() {
-  console.log("userData:", app.getPath("userData"));
   if (!fs.existsSync(CONFIG_DIR)) {
     fs.mkdirSync(CONFIG_DIR, { recursive: true });
   }

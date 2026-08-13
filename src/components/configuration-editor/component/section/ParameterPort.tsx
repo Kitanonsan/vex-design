@@ -12,7 +12,7 @@ import { UnitRegistry } from "@/core/entities/unit/UnitRegistry";
 import { useConfigurationStore } from "@/stores/configuration/useConfigurationStore";
 import { useConfigurationEditorStore } from "@/stores/editor/useConfigurationEditor";
 import { Trash2 } from "lucide-react";
-import CreateLocalParameterDialog from "../dialog/local-parameter/CreateLocalParameter";
+import CreateLocalParameterDialog from "../dialog/local-parameter/CreateLocalParameterDialog";
 import { useState } from "react";
 import { Port } from "@/core/entities/configuration/component/port/Port";
 import {
@@ -22,19 +22,28 @@ import {
 import StarterCreatePortDialog from "../dialog/port/StarterCreatePortDialog";
 import TerminatorCreatePortDialog from "../dialog/port/TerminatorCreatePortDialog";
 import TransformCreatePortDialog from "../dialog/port/TransformCreatePortDialog";
+import DeleteLocalParameterDialog from "../dialog/local-parameter/DeleteLocalParameterDialog";
+import DeletePortDialog from "../dialog/port/DeletePortDialog";
 
 function LocalParameterDetail({
   parameter,
   unitRegistry,
+  onDelete,
 }: {
   parameter: Parameter;
   unitRegistry: UnitRegistry;
+  onDelete: () => void;
 }) {
   return (
     <div className="w-full grid grid-cols-[10%_20%_20%_25%_25%] gap-1 items-center mt-3 mb-3 pb-2">
       {/* Delete button */}
       <div className="mx-auto my-auto flex items-center justify-center">
-        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 cursor-pointer transition-opacity duration-200 p-1 rounded-md">
+        <button
+          onClick={() => {
+            onDelete();
+          }}
+          className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 hover:bg-red-50 cursor-pointer transition-opacity duration-200 p-1 rounded-md"
+        >
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
@@ -85,12 +94,52 @@ function LocalParameterList() {
   const { configuration, configurationState } = useConfigurationStore();
   const { selectedComponentId } = useConfigurationEditorStore();
 
-  const [openDialog, setOpenDialog] = useState(false);
-
   const component = configuration
     ?.getComponentRegistry()
     .get(selectedComponentId);
   const isTransform = component ? isTransformComponent(component) : false;
+
+  //Create Local Parameter Dialog
+  const [openDialog, setOpenDialog] = useState(false);
+
+  //Delete Local Parameter Dialog
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [localToDelete, setLocalToDelete] = useState<{
+    componentId: string;
+    componentName: string;
+    localParameterId: string;
+    localParameterName: string;
+  }>({
+    componentId: "",
+    componentName: "",
+    localParameterId: "",
+    localParameterName: "",
+  });
+
+  const openDeleteLocalDialog = (
+    componentId: string,
+    componentName: string,
+    localParameterId: string,
+    localParameterName: string,
+  ) => {
+    setLocalToDelete({
+      componentId,
+      componentName,
+      localParameterId,
+      localParameterName,
+    });
+    setOpenDeleteDialog(true);
+  };
+
+  const closeDeleteLocalDialog = () => {
+    setOpenDeleteDialog(false);
+    setLocalToDelete({
+      componentId: "",
+      componentName: "",
+      localParameterId: "",
+      localParameterName: "",
+    });
+  };
 
   return (
     <div className="w-full h-full flex items-center justify-center p-5">
@@ -118,6 +167,14 @@ function LocalParameterList() {
                       key={parameter.id}
                       parameter={parameter}
                       unitRegistry={configuration.getUnitRegistry()}
+                      onDelete={() => {
+                        openDeleteLocalDialog(
+                          component.id,
+                          component.name,
+                          parameter.id,
+                          parameter.name,
+                        );
+                      }}
                     />
                   ))}
                 </div>
@@ -146,18 +203,33 @@ function LocalParameterList() {
           setOpenDialog(false);
         }}
       />
+      <DeleteLocalParameterDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          closeDeleteLocalDialog();
+        }}
+        compoentId={localToDelete.componentId}
+        componentName={localToDelete.componentName}
+        localParameterId={localToDelete.localParameterId}
+        localParameterName={localToDelete.localParameterName}
+      />
     </div>
   );
 }
 
-function PortDetail({ port }: { port: Port }) {
+function PortDetail({ port, onDelete }: { port: Port; onDelete: () => void }) {
   const { selectedPortId, setSelectedPortId } = useConfigurationEditorStore();
 
   return (
     <div className="w-full grid grid-cols-[5%_30%_40%_30%] gap-1 items-center mt-3 mb-3  pb-2">
       {/* Delete button */}
       <div className="mx-auto my-auto flex items-center justify-center">
-        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 cursor-pointer transition-opacity duration-200 p-1 rounded-md">
+        <button
+          onClick={() => {
+            onDelete();
+          }}
+          className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 cursor-pointer transition-opacity duration-200 p-1 rounded-md"
+        >
           <Trash2 className="w-4 h-4" />
         </button>
       </div>
@@ -209,7 +281,27 @@ function PortList() {
     ?.getComponentRegistry()
     .get(selectedComponentId);
 
+  //Create Port Dialog
   const [openDialog, setOpenDialog] = useState(false);
+
+  //Delete Port Dialog
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [portToDelete, setPortToDelete] = useState<{
+    portId: string;
+    portName: string;
+  }>({ portId: "", portName: "" });
+
+  const openDeletePortDialog = (portId: string, portName: string) => {
+    setPortToDelete({ portId, portName });
+    setOpenDeleteDialog(true);
+  };
+  const closeDeletePortDialog = () => {
+    setOpenDeleteDialog(false);
+    setPortToDelete({
+      portId: "",
+      portName: "",
+    });
+  };
 
   return (
     <div className="w-full h-full flex items-center justify-center p-5 select-none">
@@ -231,7 +323,13 @@ function PortList() {
           {/* Port List Container */}
           <div className="h-84 overflow-y-auto overflow-x-hidden scrollbar-gutter-stable pr-6 space-y-2">
             {component.getPorts().map((port) => (
-              <PortDetail key={port.id} port={port} />
+              <PortDetail
+                key={port.id}
+                port={port}
+                onDelete={() => {
+                  openDeletePortDialog(port.id, port.name);
+                }}
+              />
             ))}
           </div>
 
@@ -269,6 +367,15 @@ function PortList() {
           </p>
         </div>
       )}
+
+      <DeletePortDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          closeDeletePortDialog();
+        }}
+        portId={portToDelete.portId}
+        portName={portToDelete.portName}
+      />
     </div>
   );
 }

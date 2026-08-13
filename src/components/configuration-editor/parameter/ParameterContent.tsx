@@ -22,6 +22,9 @@ import { Parameter } from "@/core/entities/configuration/parameter/Parameter";
 import KatexUnit from "@/components/katex/KatexUnit";
 import { ParameterRegistry } from "@/core/entities/configuration/parameter/ParameterRegistry";
 import CreateParameterDialog from "./dialog/create-dialog/CreateParameterDialog";
+import DeleteDimensionDialog from "./dialog/delete-dialog/DeleteDimensionDialog";
+import DeleteUnitDialog from "./dialog/delete-dialog/DeleteUnitDialog";
+import DeleteParameterDialog from "./dialog/delete-dialog/DeleteParameterDialog";
 
 function SectionHeader({
   name,
@@ -61,12 +64,21 @@ function SectionHeader({
   );
 }
 
-function DimensionDetail({ dimension }: { dimension: Dimension }) {
+function DimensionDetail({
+  dimension,
+  onDelete,
+}: {
+  dimension: Dimension;
+  onDelete: () => void;
+}) {
   return (
     <div className="w-full grid grid-cols-[10%_45%_45%] gap-2 items-center mt-3 mb-3 select-none">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
+        <button
+          onClick={() => onDelete()}
+          className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 hover:bg-red-50 cursor-pointer transition-all duration-200 p-1 rounded-md"
+        >
           <Trash2 className="font-bold" />
         </button>
       </div>
@@ -93,12 +105,62 @@ function DimensionDetail({ dimension }: { dimension: Dimension }) {
   );
 }
 
-function UnitDetail({ unit }: { unit: Unit }) {
+function DimensionList({
+  dimensionRegistry,
+}: {
+  dimensionRegistry: DimensionRegistry;
+}) {
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [dimensionToDelete, setDimensionToDelete] = useState<{
+    dimensionId: string;
+    dimensionName: string;
+  }>({ dimensionId: "", dimensionName: "" });
+
+  const openDialog = (dimensionId: string, dimensionName: string) => {
+    setDimensionToDelete({ dimensionId, dimensionName });
+    setOpenDeleteDialog(true);
+  };
+
+  const closeDialog = () => {
+    setDimensionToDelete({ dimensionId: "", dimensionName: "" });
+    setOpenDeleteDialog(false);
+  };
+
+  return (
+    <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto pr-4">
+      {dimensionRegistry.getDimensions().map((dimension) => (
+        <DimensionDetail
+          key={dimension.id}
+          dimension={dimension}
+          onDelete={() => {
+            openDialog(dimension.id, dimension.name);
+          }}
+        />
+      ))}
+
+      <DeleteDimensionDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          closeDialog();
+        }}
+        dimensionId={dimensionToDelete.dimensionId}
+        dimensionName={dimensionToDelete.dimensionName}
+      />
+    </div>
+  );
+}
+
+function UnitDetail({ unit, onDelete }: { unit: Unit; onDelete: () => void }) {
   return (
     <div className="w-full grid grid-cols-[5%_30%_30%_25%_10%] gap-1 items-center mt-3 mb-3 pr-8">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
+        <button
+          onClick={() => {
+            onDelete();
+          }}
+          className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 hover:bg-red-50 cursor-pointer transition-all duration-200 p-1 rounded-md"
+        >
           <Trash2 className="font-bold" />
         </button>
       </div>
@@ -184,6 +246,23 @@ function UnitList({
     });
   };
 
+  //Delete Unit Dialog
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [unitToDelete, setUnitToDelete] = useState<{
+    unitId: string;
+    unitName: string;
+  }>({ unitId: "", unitName: "" });
+
+  const openDeleteUnitDialog = (unitId: string, unitName: string) => {
+    setUnitToDelete({ unitId, unitName });
+    setOpenDeleteDialog(true);
+  };
+
+  const closeDeleteUnitDialog = () => {
+    setOpenDeleteDialog(false);
+    setUnitToDelete({ unitId: "", unitName: "" });
+  };
+
   return (
     <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto select-none space-y-3">
       {unitsGroupByDimension.map(([group, units]) => {
@@ -216,13 +295,28 @@ function UnitList({
             {!isCollapsed && (
               <div className="pt-1 space-y-1">
                 {units.units.map((unit) => (
-                  <UnitDetail key={unit.id} unit={unit} />
+                  <UnitDetail
+                    key={unit.id}
+                    unit={unit}
+                    onDelete={() => {
+                      openDeleteUnitDialog(unit.id, unit.name);
+                    }}
+                  />
                 ))}
               </div>
             )}
           </div>
         );
       })}
+
+      <DeleteUnitDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          closeDeleteUnitDialog();
+        }}
+        unitId={unitToDelete.unitId}
+        unitName={unitToDelete.unitName}
+      />
     </div>
   );
 }
@@ -230,15 +324,22 @@ function UnitList({
 function ParameterDetail({
   parameter,
   unitRegistry,
+  onDelete,
 }: {
   parameter: Parameter;
   unitRegistry: UnitRegistry;
+  onDelete: () => void;
 }) {
   return (
     <div className="w-full grid grid-cols-[5%_10%_20%_20%_25%_20%] gap-1 items-center mt-3 mb-3 pr-8">
       {/* Delete button */}
       <div className="mx-auto my-auto">
-        <button className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-400 cursor-pointer transition-all duration-200 p-1 rounded-md">
+        <button
+          onClick={() => {
+            onDelete();
+          }}
+          className="opacity-0 hover:opacity-100 text-light-grey hover:text-red-500 hover:bg-red-50 cursor-pointer transition-all duration-200 p-1 rounded-md"
+        >
           <Trash2 className="font-bold" />
         </button>
       </div>
@@ -329,6 +430,26 @@ function ParameterList({
     });
   };
 
+  //Delete Parameter Dialog
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
+  const [parameterToDelete, setParameterToDelete] = useState<{
+    parameterId: string;
+    parameterName: string;
+  }>({ parameterId: "", parameterName: "" });
+
+  const openDeleteParameterDialog = (
+    parameterId: string,
+    parameterName: string,
+  ) => {
+    setParameterToDelete({ parameterId, parameterName });
+    setOpenDeleteDialog(true);
+  };
+
+  const closeDeleteParameterDialog = () => {
+    setOpenDeleteDialog(false);
+    setParameterToDelete({ parameterId: "", parameterName: "" });
+  };
+
   return (
     <div className="h-190 w-full overflow-y-auto overflow-x-hidden scrollbar-gutter-stable  select-none space-y-3">
       {parametersGroup.map(([group, parameters]) => {
@@ -361,6 +482,9 @@ function ParameterList({
                     key={parameter.id}
                     parameter={parameter}
                     unitRegistry={unitRegistry}
+                    onDelete={() => {
+                      openDeleteParameterDialog(parameter.id, parameter.name);
+                    }}
                   />
                 ))}
               </div>
@@ -368,6 +492,15 @@ function ParameterList({
           </div>
         );
       })}
+
+      <DeleteParameterDialog
+        open={openDeleteDialog}
+        onClose={() => {
+          closeDeleteParameterDialog();
+        }}
+        parameterId={parameterToDelete.parameterId}
+        parameterName={parameterToDelete.parameterName}
+      />
     </div>
   );
 }
@@ -389,18 +522,13 @@ export default function ParameterContent() {
           />
           {/* List */}
           <div className="flex-1 w-full h-full p-2 ">
-            <div className="h-190 w-full overflow-x-hidden scrollbar-gutter-stable overflow-y-auto pr-4">
-              {configuration ? (
-                configuration
-                  .getDimensionRegistry()
-                  .getDimensions()
-                  .map((dimension) => (
-                    <DimensionDetail key={dimension.id} dimension={dimension} />
-                  ))
-              ) : (
-                <></>
-              )}
-            </div>
+            {configuration ? (
+              <DimensionList
+                dimensionRegistry={configuration.getDimensionRegistry()}
+              />
+            ) : (
+              <></>
+            )}
           </div>
         </div>
       </div>
