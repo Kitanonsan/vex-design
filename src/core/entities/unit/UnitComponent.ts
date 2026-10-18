@@ -11,33 +11,32 @@ import { hasSameDimensions } from "../dimension/DerivedDimension";
 import { UnitComponentMemento } from "../memento/configuration-memento/UnitMemento";
 
 /**
- * Extended structure of a base unit.
- * It is constructed by combining a base unit ID, a prefix, and an exponent power.
- * * @example
- * If the base unit is "m" and its ID is "49de59fe-aba2-410b-b201-882e4e6de67e":
- * To construct "km²" -> unitId: "49de59fe-aba2-410b-b201-882e4e6de67e", prefix: "k", power: 2
+ * Represents extended structure of a **Unit** by combining a unit, a prefix, and an exponent power.
  */
 export class UnitComponent {
   private constructor(
-    /** The referencing identifier of the base unit.*/
+    /**
+     * A reference to the unit.
+     */
     public unitId: string,
-    /** A unit prefix indicating multiples or fractions of the base unit.
+    /**
+     * A prefix indicating multiples or fractions of the unit.
      * @example "k" denoting multiplication by 10³.
      */
     public prefix: Prefix,
     /**
      * The exponent power to which the base unit is raised.
-     * @example 2 for a squared unit (e.g., km²), or -1 for an inverse unit (e.g., s⁻¹).
+     * @example 2 for a squared unit (e.g., m²), or -1 for an inverse unit (e.g., s⁻¹).
      */
     public readonly power: number,
   ) {}
 
   /**
-   * Creates an extended unit component instance.
-   * @param {string} unitId - The referencing ID of the base unit.
-   * @param {Prefix} prefix - The unit prefix multiplier.
-   * @param {number} power - The dimensional exponent power.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * Create an extended structure of unit.
+   * @param {string} unitId - a unit ID.
+   * @param {Prefix} prefix - a prefix.
+   * @param {number} power - a exponent power.
+   * @param {UnitRegistry} unitRegistry - a registry map containing unit definitions.
    */
   public static create(
     unitId: string,
@@ -65,9 +64,9 @@ export class UnitComponent {
 
   /**
    * Change the prefix of the unit component.
-   * If the unit doesn't allow to have a prefix, an error occurs.
-   * @param {Prefix} newPrefix - The required prefix.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * @param {Prefix} newPrefix - a prefix to change.
+   * @param {UnitRegistry} unitRegistry -a  registry map containing unit definitions.
+   * @throws {UnitUnsupportedPrefixError} if the unit doesn't allow to have a prefix.
    */
   public changePrefix(
     newPrefix: Prefix,
@@ -88,11 +87,10 @@ export class UnitComponent {
   }
 
   /**
-   *
-   * Change the referencing unit ID to new ID having same dimensions.
-   * If new unit ID doesn't have same dimensions, an error occurs.
-   * @param {string} newUnitId - The required unit ID.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * Change a unit in an unit component to other unit having same dimensions.
+   * @param {string} newUnitId - ID of new unit.
+   * @param {UnitRegistry} unitRegistry - A registry map containing unit definitions.
+   * @throws {IncompatibleUnitDimensionError} if the unit to change have different dimensions from the current unit.
    */
   public changeUnit(
     newUnitId: string,
@@ -122,9 +120,6 @@ export class UnitComponent {
 
   // -- Utilities -- //
 
-  /**
-   * Return the clone of the unit component.
-   */
   public clone(): UnitComponent {
     return new UnitComponent(this.unitId, this.prefix, this.power);
   }

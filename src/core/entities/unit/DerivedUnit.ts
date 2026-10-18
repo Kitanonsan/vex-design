@@ -16,27 +16,20 @@ import {
 import { DerivedUnitMemento } from "../memento/configuration-memento/UnitMemento";
 
 /**
- * Constructed entity, which is formed by combining unit components,
- * expressing physical quantities.
- * @example
- * For representing "km/s", Construct the derived unit whose components are
- * [{unitId: "49de59fe-aba2-410b-b201-882e4e6de67e", prefix: "k", power: 1} ,
- * {unitId: "142886aa-30fb-4e9c-a86f-4428f2825024", prefix: "", power: 1}]
- * ,which "49de59fe-aba2-410b-b201-882e4e6de67e" is the referencing ID of unit "m" and
- * "142886aa-30fb-4e9c-a86f-4428f2825024" is the referencing ID of unit "s".
+ * Represents a unit of measurement derived from the combination of **UnitComponent**.
  */
 export class DerivedUnit {
   private constructor(
     /**
-     * Combined unit components representing a specific derived unit.
+     * Combined base components expressing the derived unit.
      */
     private components: UnitComponent[],
   ) {}
 
   /**
-   * Creates a derived unit instance.
-   * @param {{ unitId: string; prefix: Prefix; power: number }[]} components - unit components for representing a required derived unit.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * Create a derived unit.
+   * @param {{ unitId: string; prefix: Prefix; power: number }[]} components - Requisite unit components for representing the derived unit.
+   * @param {UnitRegistry} unitRegistry - A registry map containing unit definitions.
    */
   public static create(
     components: { unitId: string; prefix: Prefix; power: number }[],
@@ -65,21 +58,25 @@ export class DerivedUnit {
   }
 
   /**
-   *
-   * A representation of dimensionless quantities.
+   * Create a dimentionless unit.
+   * @return {DerivedUnit} A derived unit with no unit component.
    */
   public static empty(): DerivedUnit {
     return new DerivedUnit([]);
   }
 
   /**
-   * Reture a string that expressing a derived unit in fractional form.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * Reture a string of a derived unit.
+   * @param {UnitRegistry} unitRegistry - a registry map containing unit definitions.
    */
   public toString(unitRegistry: UnitRegistry): string {
     if (this.components.length === 0) return "[]";
 
-    const formatComp = (comp: UnitComponent, absPower = false): string => {
+    // format a unit component in [prefix symbol ^ power] format.
+    const formatComp = (
+      comp: UnitComponent,
+      absPower: boolean = false,
+    ): string => {
       const unit = unitRegistry.get(comp.unitId);
       if (!unit) throw new UnitNotFoundError(comp.unitId);
       const p = absPower ? Math.abs(comp.power) : comp.power;
@@ -102,11 +99,10 @@ export class DerivedUnit {
   }
 
   /**
-   *
-   * Change specific unit to new unit which has the same dimension.
-   * @param {number} index - index of old unit.
-   * @param {string} newUnitId - ID of new unit.
-   * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+   * Change a specific unit component.
+   * @param {number} index - The index of the unit component.
+   * @param {string} newUnitId - The new unit ID to change to.
+   * @param {UnitRegistry} unitRegistry - a registry map containing unit definitions.
    */
   public changeUnit(
     index: number,
@@ -125,10 +121,9 @@ export class DerivedUnit {
   }
 
   /**
-   *
-   * Change the prefix of specific unit.
-   * @param {number} index - index of required unit.
-   * @param {Prefix} newPrefix - New prefix for unit.
+   * Change the prefix of a specific unit component.
+   * @param {number} index - The index of the unit component.
+   * @param {Prefix} newPrefix - The new prefix to change to.
    * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
    */
   public changePrefix(
@@ -157,12 +152,13 @@ export class DerivedUnit {
     return this.components.length;
   }
 
-  public isDimensionless(): boolean {
+  public isDimensionlessUnit(): boolean {
     return this.components.length === 0;
   }
 
   /**
-   * Return the clone of the derived unit.
+   * Return a clone of the derived unit.
+   * @return {DerivedUnit} a clone of the derived unit.
    */
   public clone(): DerivedUnit {
     return new DerivedUnit(this.components.map((c) => c.clone()));
@@ -173,9 +169,8 @@ export class DerivedUnit {
   }
 
   /**
-   *
-   * Return unit IDs within unit components which are not in given registry.
-   * @param {UnitRegistry} unitRegistry
+   * Return unit IDs which not existing in a given unit registry.
+   * @param {UnitRegistry} unitRegistry - A unit registry containing unit definitions.
    */
   public getInvalidUnitIds(unitRegistry: UnitRegistry): string[] {
     return [...this.components]
@@ -199,10 +194,9 @@ export class DerivedUnit {
 }
 
 /**
- * Computes the derived dimension of a derived unit by aggregating the dimensions of its components,
- * taking into account their respective powers.
- * @param {DerivedUnit} unit - a given derived unit.
- * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+ * Compute the derived dimension of a derived unit by aggregating the dimensions of its components, taking into account their respective powers.
+ * @param {DerivedUnit} unit - A derived unit to be computed.
+ * @param {UnitRegistry} unitRegistry - A unit registry containing unit definitions.
  */
 export function computeDimension(
   unit: DerivedUnit,
@@ -236,11 +230,10 @@ export function computeDimension(
 }
 
 /**
- *
  * Check if two derived units having same dimesion.
- * @param {DerivedUnit} u1 - first derived unit.
- * @param {DerivedUnit} u2 - second derived unit.
- * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+ * @param {DerivedUnit} u1 - The first **DerivedUnit**.
+ * @param {DerivedUnit} u2 - The second **DerivedUnit**.
+ * @param {UnitRegistry} unitRegistry - A registry map containing unit definitions.
  */
 export function isCompatibleDimension(
   u1: DerivedUnit,
@@ -256,11 +249,9 @@ export function isCompatibleDimension(
 }
 
 /**
- *
- * Compute a total factor of a given derived unit,
- * which is aggregating of unit conversion factors to their base, their prefixes, and their exponents.
- * @param {DerivedUnit} derivedUnit - derived unit.
- * @param {UnitRegistry} unitRegistry -  The registry map containing all available unit definitions.
+ * Compute a total factor of a given derived unit, which is aggregating of unit conversion factors to their base, their prefixes, and their exponents.
+ * @param {DerivedUnit} derivedUnit - A derived unit to be computed.
+ * @param {UnitRegistry} unitRegistry -  A registry map containing unit definitions.
  */
 function computeTotalFactor(
   derivedUnit: DerivedUnit,
@@ -283,11 +274,10 @@ function computeTotalFactor(
 }
 
 /**
- *
- * Compute a conversion factor from a base unit to target unit.
- * @param {DerivedUnit} base - base derived unit
- * @param {DerivedUnit} target - target derived unit
- * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+ * Compute a conversion factor from a base derived unit to a target derived unit.
+ * @param {DerivedUnit} base - The base **DerivedUnit**.
+ * @param {DerivedUnit} target - The target **DerivedUnit**.
+ * @param {UnitRegistry} unitRegistry - A registry map containing unit definitions.
  */
 function computeConversionFactor(
   base: DerivedUnit,
@@ -326,11 +316,12 @@ function computeConversionFactor(
 }
 
 /**
- * Convert a value from one unit to another
- * @param {number} value - value in base unit.
- * @param {DerivedUnit} base - base unit .
- * @param {DerivedUnit} target - target unit.
- * @param {UnitRegistry} unitRegistry - The registry map containing all available unit definitions.
+ * Convert a value in base unit to target unit.
+ * @param {number} value - A value in base unit.
+ * @param {DerivedUnit} base - The base unit.
+ * @param {DerivedUnit} target - The target unit.
+ * @param {UnitRegistry} unitRegistry - A registry map containing unit definitions.
+ * @return {number} A new value in target unit.
  */
 export function convertValue(
   value: number,

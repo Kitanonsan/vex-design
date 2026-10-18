@@ -13,27 +13,20 @@ import { TerminatorComponentSignature } from "../signature/ConfigurationSignatur
 import { TerminatorComponentMemento } from "../../memento/configuration-memento/component-memento/ComponentMemento";
 
 /**
- * A terminator component.
- * This component performing as the endpoint in the graph.
+ * Represents a terminator component.
+ * Acts as an *endpoint* of the simulation system.
  */
 export class TerminatorComponent extends Component {
   public readonly componentType = "Terminator";
+
   private passivePortRegistry: PassivePortRegistry = new PassivePortRegistry();
 
-  /**
-   * Add a passive input port.
-   * @param port - new passive port input.
-   */
   public addPort(
     port: PassiveInputPort,
   ): Result<void, DuplicatePortIdError | DuplicatePortNameError> {
     return this.passivePortRegistry.register(port);
   }
 
-  /**
-   * Delete a port.
-   * @param portId - Port ID to be deleted.
-   */
   public delete(portId: string): Result<void, PortNotFoundError> {
     return this.passivePortRegistry.unregister(portId);
   }

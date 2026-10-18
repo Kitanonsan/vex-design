@@ -19,7 +19,7 @@ import { TransformProjectNodeMemento } from "../../memento/project-memento/Proje
 import { QuantityMemento } from "../../memento/configuration-memento/QuantityMemento";
 
 /**
- * A transform node adjusting data before sending to other.
+ * A transform node transforms system parameters before sending to connected componnets.
  */
 export class TransformProjectNode extends ProjectNode {
   private localQuantities: ParameterQuantities = new Map();
@@ -122,7 +122,6 @@ export class TransformProjectNode extends ProjectNode {
 
   // Resets parameter to default unit and value from Configuration
   // Called during validation when unit no longer exists or has changed
-
   private resetLocalParameter(
     parameterId: string,
     unit: DerivedUnit,
@@ -151,7 +150,7 @@ export class TransformProjectNode extends ProjectNode {
 
   /**
    * Synchronize node date with current configuration.
-   * @param context - Current node data in configuration.
+   * @param context - Current transform node properties in configuration.
    * @returns
    */
   public synchronize(context: {

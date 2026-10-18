@@ -3,7 +3,7 @@ import { ProjectNode } from "./ProjectNode";
 import { TerminatorProjectNodeMemento } from "../../memento/project-memento/ProjectNodeMemento";
 
 /**
- * A terminator component serving as an endpoint of graph.
+ * A terminator component performin as an endpoint of graph.
  */
 export class TerminatorProjectNode extends ProjectNode {
   private constructor(id: string, componentId: string, coordinate: Coordinate) {

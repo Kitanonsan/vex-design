@@ -33,9 +33,9 @@ export interface ComputationalInputPortMemento extends ComputationalPortMemento 
 interface ExpressionPortMemento extends ComputationalPortMemento {
   readonly type: "Output" | "Bidirectional";
   readonly requiredPortIds: string[];
-  readonly portRequirementMode: "Trigger" | "All" | "Any";
-  readonly defaultExpression: [string, string][];
-  readonly conditionalExpression: [string, [string, string][]][];
+  readonly portMode: "Trigger" | "All" | "Any";
+  readonly defaultExpressions: [string, string][];
+  readonly conditionalExpressions: [string, [string, string][]][];
 }
 
 export interface ComputationalOutputPortMemento extends ExpressionPortMemento {

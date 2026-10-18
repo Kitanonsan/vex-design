@@ -3,12 +3,15 @@ import { ComputationalPort } from "./ComputationalPort";
 import { ComputationalInputPortMemento } from "@/core/entities/memento/configuration-memento/component-memento/PortMemento";
 
 /**
- * A port receicing data from anoter component.
- * Its data can be used during computations by referencing the port variable name.
+ * Represents a computationl input port.
+ * Acts as a *receiver* to obtain system parameters from the connected component, and enables other computational ports to reference these parameter values.
  */
 export class ComputationalInputPort extends ComputationalPort {
   public readonly type = "Input";
   public readonly targetHandle: string;
+  /**
+   * Unique identifier for referencing the port.
+   */
   public readonly variableName: string;
   constructor(
     id: string,

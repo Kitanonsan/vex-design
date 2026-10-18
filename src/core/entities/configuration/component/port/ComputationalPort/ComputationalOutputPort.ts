@@ -3,7 +3,8 @@ import { ExpressionPort } from "./ExpressionPort";
 import { ComputationalOutputPortMemento } from "@/core/entities/memento/configuration-memento/component-memento/PortMemento";
 
 /**
- * A port computing data, before sending to another component.
+ * Represent a computational output port.
+ * Acts as a *sender* to transform system parameters with mathematical expressions, and forward to the connected component.
  */
 export class ComputationalOutputPort extends ExpressionPort {
   public readonly type = "Output";
@@ -29,9 +30,9 @@ export class ComputationalOutputPort extends ExpressionPort {
       position: this.position,
       sourceHandle: this.sourceHandle,
       requiredPortIds: Array.from(this.requiredPortIds),
-      portRequirementMode: this.portRequirementMode,
-      defaultExpression: Array.from(this.defaultExpression.entries()),
-      conditionalExpression: this.conditionalExpression.map(
+      portMode: this.portMode,
+      defaultExpressions: Array.from(this.defaultExpressions.entries()),
+      conditionalExpressions: this.conditionalExpressions.map(
         ([guard, expressionMap]): [string, [string, string][]] => [
           guard,
           Array.from(expressionMap.entries()),
@@ -50,14 +51,14 @@ export class ComputationalOutputPort extends ExpressionPort {
       [],
     );
     port.requiredPortIds = new Set(memento.requiredPortIds);
-    port.defaultExpression = new Map(memento.defaultExpression);
-    port.conditionalExpression = memento.conditionalExpression.map(
+    port.defaultExpressions = new Map(memento.defaultExpressions);
+    port.conditionalExpressions = memento.conditionalExpressions.map(
       ([guard, expressionMap]): [string, Map<string, string>] => [
         guard,
         new Map(expressionMap),
       ],
     );
-    port.portRequirementMode = memento.portRequirementMode;
+    port.portMode = memento.portMode;
     return port;
   }
 }

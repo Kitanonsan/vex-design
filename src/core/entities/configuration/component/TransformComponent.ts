@@ -39,17 +39,17 @@ import { TransformComponentSignature } from "../signature/ConfigurationSignature
 import { TransformComponentMemento } from "../../memento/configuration-memento/component-memento/ComponentMemento";
 
 /**
- * A transform component.
- * This component have custom expression in each port to transform data before passing to another.
+ * Represents a transform component.
+ * Act as a *transformer* transforming system parameters, and forwarding to connected components.
  */
 export class TransformComponent extends Component {
   public readonly componentType = "Transform";
-  /** Local parameter in this conponent.
-   * User can define a new parameter that can be used only in this component.
-   * @example
-   * Component "Lens", user can define "f" (focal length) to be used in expressions of this componenter
+
+  /**
+   * Local parameters exist in only component scope, have independent values in each component, and can be referenced values when define transforming mathematical expressions.
    */
   private localParameterRegistry: ParameterRegistry = new ParameterRegistry();
+
   private computationalPortRegistry: ComputationalPortRegistry =
     new ComputationalPortRegistry();
 
@@ -57,10 +57,6 @@ export class TransformComponent extends Component {
     super(id, name);
   }
 
-  /**
-   * Add a new computation port to this component.
-   * @param port - a new port to be added.
-   */
   public addComputationalPort(
     port: ComputationalPort,
   ): Result<
@@ -72,10 +68,6 @@ export class TransformComponent extends Component {
     return this.computationalPortRegistry.register(port);
   }
 
-  /**
-   * Delete a port from this component.
-   * @param portId - ID of port to be deleted.
-   */
   public deleteComputationalPort(
     portId: string,
   ): Result<void, PortInUseError | PortNotFoundError> {
@@ -93,10 +85,7 @@ export class TransformComponent extends Component {
 
     return this.computationalPortRegistry.unregister(portId);
   }
-  /**
-   * Add a new local parameter to this component.
-   * @param parameter - A new parameter.
-   */
+
   public addLocalParameter(
     parameter: Parameter,
   ): Result<
@@ -108,10 +97,6 @@ export class TransformComponent extends Component {
     return this.localParameterRegistry.register(parameter);
   }
 
-  /**
-   * Delete a local parameter
-   * @param parameterId - ID of parameter to be deleted.
-   */
   public deleteLocalParameter(
     parameterId: string,
   ): Result<void, ParameterNotFoundError> {
@@ -119,10 +104,10 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Update a default expression of given port.
-   * @param portId - Updated port ID.
-   * @param parameterId - A parameter to be updated.
-   * @param expression - A new expression.
+   * Update a default expression of a transform component.
+   * @param portId - Port ID to be updated.
+   * @param parameterId - Parameter ID to be updated.
+   * @param expression - New expression.
    */
   public updateDefaultExpression(
     portId: string,
@@ -143,7 +128,7 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Add a new conditional expression to a given port.
+   * Append a new conditional expression.
    * @param portId - Port ID to be added.
    */
   public addConditionalExpression(
@@ -161,10 +146,10 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Update a conditional guard of a given port.
+   * Update a conditional guard.
    * @param portId - Port ID to be updated.
-   * @param index - Index of condition.
-   * @param statement - a new guard statement.
+   * @param index - Index of condition expression.
+   * @param statement - New guard statement.
    */
   public updateConditionalGuard(
     portId: string,
@@ -187,11 +172,11 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Update a conditinal expression of a given port.
+   * Update a conditinal expression.
    * @param portId - Port ID to be updated.
-   * @param index - Index of condition.
+   * @param index - Index of condition expression.
    * @param parameterId - Parameter ID to be updated.
-   * @param expression - A new expression.
+   * @param expression - New expression.
    */
   public updateConditionalExpression(
     portId: string,
@@ -216,9 +201,9 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Delete a conditional expression of given port.
-   * @param portId - Port ID to be updated.
-   * @param index - Index of condition.
+   * Delete a conditional expression.
+   * @param portId - Port ID of the deleted condition.
+   * @param index - Index of condition expression to be deleted.
    */
   public deleteConditionalExpression(
     portId: string,
@@ -240,9 +225,9 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Add a port ID to a required set of specific port.
-   * @param portId - Port ID where a new required port ID will be added to its requirement set.
-   * @param requiredPortId - Required port ID.
+   * Add new port ID to the required port collection.
+   * @param portId - Port ID of the required port collection where port ID will be added.
+   * @param requiredPortId - Port ID to be added.
    */
   public addRequiredPortId(
     portId: string,
@@ -277,9 +262,9 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Delete a port ID from requirement set of specific port.
-   * @param portId - Port ID having a requirement set.
-   * @param requiredPortId - A Port ID to be deleted.
+   * Delete port ID from required port collection.
+   * @param portId - Port ID of the required port collection where port ID will be deleted.
+   * @param requiredPortId - Port ID to be deleted.
    */
   public deleteRequiredPortId(
     portId: string,
@@ -298,11 +283,6 @@ export class TransformComponent extends Component {
     return port.deleteRequiredPortId(requiredPortId);
   }
 
-  /**
-   * Change a port mode.
-   * @param portId - Port ID to be changed mode.
-   * @param mode - New mode.
-   */
   public changePortMode(
     portId: string,
     mode: "Trigger" | "All" | "Any",
@@ -336,8 +316,7 @@ export class TransformComponent extends Component {
 
   public getPort(portId: string): ComputationalPort | undefined {
     return this.computationalPortRegistry.get(portId) as
-      | ComputationalPort
-      | undefined;
+      ComputationalPort | undefined;
   }
 
   public getPorts(): (PassivePort | ComputationalPort)[] {
@@ -432,8 +411,8 @@ export class TransformComponent extends Component {
   }
 
   /**
-   * Return ports which having a given port ID in their requirement sets.
-   * @param portId - a given port ID.
+   * Return ports which having a given port ID in their requirement collection.
+   * @param portId - A given port ID.
    */
   public getPortsDependingOn(portId: string): ExpressionPort[] {
     return this.computationalPortRegistry.getPortsDependingOn(portId);

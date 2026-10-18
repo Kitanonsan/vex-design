@@ -35,10 +35,7 @@ import {
   UnsupportedComponentTypeError,
 } from "@/shared/errors/component";
 import { ComponentFactory } from "./component/ComponentFactory";
-import { Component } from "./component/Component";
-import { StarterComponent, StarterMode } from "./component/StarterComponent";
-import { TerminatorComponent } from "./component/TerminatorComponent";
-import { TransformComponent } from "./component/TransformComponent";
+import { StarterMode } from "./component/StarterComponent";
 import {
   isStarterComponent,
   isTerminatorComponent,
@@ -64,10 +61,7 @@ import { ExpressionPort } from "./component/port/ComputationalPort/ExpressionPor
 import { ConfigurationSignature } from "./signature/ConfigurationSignature";
 
 /**
- * A simulation setup.
- * It contains the physical context, such as physical dimensions, units,
- * parameters, edge behavior, and definable behavior components.
- *
+ * Configuration defines scopes (*Dimensions*, *Units*, *System parameters*, *Components*, and *Edge properties*) of the simulation system.
  */
 export class Configuration {
   private createdDate: Date;
@@ -81,7 +75,7 @@ export class Configuration {
 
   private edgeVariableName: string = "d";
   private edgeExpressionMode: "Transform" | "Passthrough" = "Transform";
-  private edgeDefaultValue: number = 0;
+  private edgeDefaultValue: number = 15;
   private edgeUnit: DerivedUnit = DerivedUnit.empty();
   private edgeExpression: ParameterExpressionMap = new Map();
 
@@ -246,7 +240,7 @@ export class Configuration {
 
   // --------------------------- //
 
-  // --- Component Operations --- //
+  // --- General Component Operations --- //
 
   public addComponent(
     componentId: string,
@@ -451,6 +445,7 @@ export class Configuration {
   // --------------------------- //
 
   // --- Transform Component Operations --- //
+
   public addComputationalPort(
     componentId: string,
     port: ComputationalPort,
@@ -817,19 +812,11 @@ export class Configuration {
 
   // --- Edge Operations --- //
 
-  /**
-   * Update the variable name used for edge calculations.
-   * @param {string} variableName
-   */
   public updateEdgeVariableName(variableName: string): void {
     this.edgeVariableName = variableName;
     this.touch();
   }
 
-  /**
-   * Update the unit used for edge calculations.
-   * @param {DerivedUnit} derivedUnit
-   */
   public updateEdgeUnit(derivedUnit: DerivedUnit): void {
     this.edgeUnit = derivedUnit;
     this.touch();

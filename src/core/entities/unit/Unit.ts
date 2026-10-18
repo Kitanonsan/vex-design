@@ -2,37 +2,47 @@ import { DerivedDimension } from "../dimension/DerivedDimension";
 import { UnitMemento } from "@/core/entities/memento/configuration-memento/UnitMemento";
 
 /**
- * Definition of a specific unit and its properties.
+ * Represents a fundamental unit of measurement expressing amounts (e.g., Meter, Gram, Second).
  */
 export class Unit {
   constructor(
-    /** The identifier of unit. */
+    /**
+     * Unique identifier of the unit (UUID v4).
+     * @example "ad4ed95d-6fd4-4975-a264-10398ba18423"
+     */
     public readonly id: string,
 
-    /** The name of unit. */
+    /**
+     * Human-readable unit name.
+     * @example "Meter", "Second"
+     */
     public readonly name: string,
 
     /**
-     * The symbol of unit. (support LaTex)
-     * @example \Alpha, \omega
+     * Latex string representing its unit symbol.
+     * @example "m", "s"
      */
     public readonly symbol: string,
 
-    /** The dimension of unit. */
+    /**
+     * Derive dimension of the unit.
+     */
     public derivedDimension: DerivedDimension,
 
-    /** * The multiplier to convert this unit to the same dimension base unit.
-     * @example 0.0254 for 'inch' to 'meter'
-     * 1 for SI base units like 'meter', 'second', etc.
+    /**
+     * Multiplier to convert this unit to the same dimension base unit.
+     * @example 0.0254 for "inch" to "meter"
+     * 1 for SI base units such as "meter", "second", etc.
      */
     public readonly conversionFactor: number,
 
-    /** Whether SI prefixes (kilo, milli, etc.) can be applied */
+    /**
+     * Whether SI prefixes (kilo, milli, etc.) can be applied.
+     */
     public readonly isPrefixable: boolean,
   ) {}
 
   /**
-   *
    * Check whether this unit contains a specific dimension id.
    * @param {string} dimensionId - a specific dimesion id to check.
    */

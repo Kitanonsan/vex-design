@@ -1,11 +1,15 @@
 import { DerivedUnit } from "./DerivedUnit";
 
 /**
- * Entity representing a physical quantity with its value and unit.
+ * Represents a physical quantity (a combination of numerical value and a unit).
  */
 export interface Quantity {
-  /** The numerical magnitude of the quantity. */
+  /**
+   *  The numerical value of the quantity.
+   */
   value: number;
-  /** The unit of measurement associated with the value. */
+  /**
+   * The unit of measurement associated with the value.
+   */
   unit: DerivedUnit;
 }

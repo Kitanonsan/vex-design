@@ -17,67 +17,66 @@ type ParameterName = string;
 type ParameterExpression = string;
 
 /**
- * A port with definable behaviors for data computation, before passing to another component.
+ * Represents a computational port with mathematical expressions transforming system parameter before forwards values to the connected component.
  */
 export abstract class ExpressionPort extends ComputationalPort {
   public abstract readonly type: "Output" | "Bidirectional";
 
-  /** Required ports for computation in this port.*/
-  protected requiredPortIds: Set<PortId> = new Set();
-  /** Port computation mode.
-   * @example
-   * "Trigger": If any port in required ports has data, this port can perform computations. For any left ports, their data will be all zero.
-   * "Any": At least one port in required ports must have data avaliable, if not this port will not perform computations. For any left ports, their data will be all zero.
-   * "All": All port required ports must have data avaliable, if not this port will not perform computations.
-   */
-  protected portRequirementMode: "Trigger" | "Any" | "All" = "Trigger";
-  /**
-   * Default behavior for interacting with data.
-   * It is a map between parameter IDs and their transform expressions for computations.
-   * @example
-   * "54801034-6836-4703-bd92-f35974089830" : sin(port_1.d_x) + cos(port_2.d_y)
-   * where "54801034-6836-4703-bd92-f35974089830" is parameter ID,
-   * port_1 is variable name of a port in required ports.
-   * port_2 is variable name of a port in required ports.
-   * d_x is a parameter variable name in current data.
-   * d_y is a parameter variable name in current data.
-   */
-  protected defaultExpression: ParameterExpressionMap = new Map();
-
-  /**
-   * Conditional behavior. If current data satisfy the condition, their transform expressions will be executed.
-   * If first condition not satisfy, will check another condition in the list inorder.
-   * If all condition not satisfy, default expression will be executed instead.
-   */
-  protected conditionalExpression: [GuardStatement, ParameterExpressionMap][] =
-    [];
   constructor(
     id: string,
     name: string,
     position: Position,
-    /** Initial parameter IDs to be added to expressions. */
+    // Initial parameter IDs to be added to expressions.
     initialParameterIds: string[],
   ) {
     super(id, name, position);
     initialParameterIds.forEach((parameterId) => {
-      this.defaultExpression.set(parameterId, "");
+      this.defaultExpressions.set(parameterId, "");
     });
   }
 
   /**
-   * Add a parameter to default and conditional expressions in this port.
-   * @param {string} parameterId - ID of parameter to be added.
+   * Collection of port IDs for referencing system parameters when computes output system parameter values.
+   */
+  protected requiredPortIds: Set<PortId> = new Set();
+  /**
+   * Mode defines when the expression port computes output system parameters.
+   * *"Trigger"*: If any port in the required port collection receives system parameters, otherwise the port sends system parameters with all zero values to the connected component.
+   * *"Any"*: At least one port in the required port collection must receive system parameters, otherwise an error occurs during computation process.
+   * *"All"*: All ports in the required port collection must receive data, otherwise an error occurs during computation process.
+   */
+  protected portMode: "Trigger" | "Any" | "All" = "Trigger";
+  /**
+   * Default mathematical expressions define the transformation of system parameters.
+   * @example
+   * {"54801034-6836-4703-bd92-f35974089830" : sin(port_1.d_x) + cos(port_2.d_y), ... }
+   */
+  protected defaultExpressions: ParameterExpressionMap = new Map();
+
+  /**
+   * Conditional mathematical expressions define the transformation of system parameters.
+   * Conditions are checked in order, if the condition is satisfied, corresponded transforming mathematical expressions are applied with system parameters.
+   * If no conditions are satisfied, port will fall back to *defaultExpressions*.
+   * @example
+   * [["sin(port_1.d_x) === 0.2", {"54801034-6836-4703-bd92-f35974089830" : sin(port_1.d_x) + cos(port_2.d_y), ... }], ...]
+   */
+  protected conditionalExpressions: [GuardStatement, ParameterExpressionMap][] =
+    [];
+
+  /**
+   * Add a new parameter to default and conditional expressions.
+   * @param {string} parameterId - ID of the parameter to be added.
    */
   public addParameter(
     parameterId: string,
   ): Result<void, DuplicateParameterError> {
-    if (this.defaultExpression.has(parameterId)) {
+    if (this.defaultExpressions.has(parameterId)) {
       return failure(new DuplicateParameterError(this.id, parameterId));
     }
 
-    this.defaultExpression.set(parameterId, "");
+    this.defaultExpressions.set(parameterId, "");
 
-    this.conditionalExpression.forEach(([_, expressionMap]) => {
+    this.conditionalExpressions.forEach(([_, expressionMap]) => {
       if (!expressionMap.has(parameterId)) {
         expressionMap.set(parameterId, "");
       }
@@ -87,21 +86,21 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   /**
-   * Delete a parameter from default and conditional expressions in this port.
-   * @param {string} parameterId - ID of parameter to be deleted.
+   * Delete a parameter from default and conditional expressions.
+   * @param {string} parameterId - ID of the parameter to be deleted.
    */
   public deleteParameter(
     parameterId: string,
   ): Result<void, PortParameterNotFoundError> {
-    if (!this.defaultExpression.has(parameterId)) {
+    if (!this.defaultExpressions.has(parameterId)) {
       return failure(new PortParameterNotFoundError(this.id, parameterId));
     }
 
-    this.defaultExpression.delete(parameterId);
-    if (this.defaultExpression.size === 0) {
-      this.conditionalExpression = [];
+    this.defaultExpressions.delete(parameterId);
+    if (this.defaultExpressions.size === 0) {
+      this.conditionalExpressions = [];
     } else {
-      this.conditionalExpression.forEach(([_, expressionMap]) => {
+      this.conditionalExpressions.forEach(([_, expressionMap]) => {
         expressionMap.delete(parameterId);
       });
     }
@@ -110,62 +109,62 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   /**
-   * Update a default expression of a parameter.
-   * @param {string} parameterId - ID of parameter to be updated its expression.
-   * @param {string} expression - A new expression.
+   * Update a default expression of the given parameter.
+   * @param {string} parameterId - ID of the parameter to be updated.
+   * @param {string} expression - New mathematical expression.
    */
   public updateDefaultExpression(
     parameterId: string,
     expression: string,
   ): Result<void, PortParameterNotFoundError> {
-    if (!this.defaultExpression.has(parameterId)) {
+    if (!this.defaultExpressions.has(parameterId)) {
       return failure(new PortParameterNotFoundError(this.id, parameterId));
     }
 
-    this.defaultExpression.set(parameterId, expression);
+    this.defaultExpressions.set(parameterId, expression);
     return success();
   }
 
   /**
-   * Add a conditional expression to this port.
+   * Append a new conditional expression.
    */
   public addConditionalExpression(): void {
-    if (this.defaultExpression.size === 0) {
+    if (this.defaultExpressions.size === 0) {
       return;
     }
     const newExpressionMap: ParameterExpressionMap = new Map();
 
-    this.defaultExpression.forEach((_, parameterId) => {
+    this.defaultExpressions.forEach((_, parameterId) => {
       newExpressionMap.set(parameterId, "");
     });
 
-    this.conditionalExpression.push(["", newExpressionMap]);
+    this.conditionalExpressions.push(["", newExpressionMap]);
   }
 
   /**
    * Update a guard statement of a specific conditional expression.
    * @param {number} index - Index of conditional expression to be updated.
-   * @param {string} statement - A new condtion statement.
+   * @param {string} statement - New guard statement.
    */
   public updateConditionalGuard(
     index: number,
     statement: string,
   ): Result<void, ConditionalExpressionIndexOutOfBoundsError> {
-    if (index < 0 || index >= this.conditionalExpression.length) {
+    if (index < 0 || index >= this.conditionalExpressions.length) {
       return failure(
         new ConditionalExpressionIndexOutOfBoundsError(this.id, index),
       );
     }
 
-    this.conditionalExpression[index][0] = statement;
+    this.conditionalExpressions[index][0] = statement;
     return success();
   }
 
   /**
-   * Update a conditional expression of a parameter.
+   * Update a conditional expression of the given parameter.
    * @param {number} index - Index of conditional expression to be updated.
-   * @param {string} parameterId - ID of parameter to be updated its expression.
-   * @param {string} expression - A new expression.
+   * @param {string} parameterId - ID of the parameter to be updated.
+   * @param {string} expression -  New mathematical expression.
    */
   public updateConditionalExpression(
     index: number,
@@ -175,13 +174,13 @@ export abstract class ExpressionPort extends ComputationalPort {
     void,
     ConditionalExpressionIndexOutOfBoundsError | PortParameterNotFoundError
   > {
-    if (index < 0 || index >= this.conditionalExpression.length) {
+    if (index < 0 || index >= this.conditionalExpressions.length) {
       return failure(
         new ConditionalExpressionIndexOutOfBoundsError(this.id, index),
       );
     }
 
-    const [_, expressionMap] = this.conditionalExpression[index];
+    const [_, expressionMap] = this.conditionalExpressions[index];
 
     if (!expressionMap.has(parameterId)) {
       return failure(new PortParameterNotFoundError(this.id, parameterId));
@@ -193,23 +192,23 @@ export abstract class ExpressionPort extends ComputationalPort {
 
   /**
    * Delete a conditional expression.
-   * @param {number} index - Index of a conditional expression to be deleted.
+   * @param {number} index - Index of the conditional expression to be deleted.
    */
   public deleteConditionalExpression(
     index: number,
   ): Result<void, ConditionalExpressionIndexOutOfBoundsError> {
-    if (index < 0 || index >= this.conditionalExpression.length) {
+    if (index < 0 || index >= this.conditionalExpressions.length) {
       return failure(
         new ConditionalExpressionIndexOutOfBoundsError(this.id, index),
       );
     }
 
-    this.conditionalExpression.splice(index, 1);
+    this.conditionalExpressions.splice(index, 1);
     return success();
   }
 
   /**
-   * A port ID of another port that required for computations in this port.
+   * Add a port ID to the required port collection.
    * @param {string} portId - Port ID to be added.
    */
   public addRequiredPortId(
@@ -226,7 +225,7 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   /**
-   * Delete a port from required ports.
+   * Delete a port ID from the required port collection.
    * @param {string} portId - Port ID to be deleted.
    */
   public deleteRequiredPortId(
@@ -240,12 +239,12 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   /**
-   * Change a requirement mode of this port.
-   * @param {("Trigger" | "All" | "Any")} mode
+   * Change port mode.
+   * @param {("Trigger" | "All" | "Any")} mode - New mode to change to.
    */
   public changeRequirementMode(mode: "Trigger" | "All" | "Any"): boolean {
-    if (this.portRequirementMode === mode) return false;
-    this.portRequirementMode = mode;
+    if (this.portMode === mode) return false;
+    this.portMode = mode;
     return true;
   }
 
@@ -256,7 +255,7 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   public getPortRequirementMode(): "Trigger" | "Any" | "All" {
-    return this.portRequirementMode;
+    return this.portMode;
   }
 
   public getRequiredPortIds(): string[] {
@@ -264,14 +263,14 @@ export abstract class ExpressionPort extends ComputationalPort {
   }
 
   public getDefaultExpression(): [ParameterName, ParameterExpression][] {
-    return Array.from(this.defaultExpression.entries());
+    return Array.from(this.defaultExpressions.entries());
   }
 
   public getConditionalExpression(): [
     GuardStatement,
     [ParameterName, ParameterExpression][],
   ][] {
-    return this.conditionalExpression.map(([guard, expressionMap]) => [
+    return this.conditionalExpressions.map(([guard, expressionMap]) => [
       guard,
       Array.from(expressionMap.entries()),
     ]);

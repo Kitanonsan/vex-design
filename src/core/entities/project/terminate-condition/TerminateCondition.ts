@@ -1,6 +1,6 @@
 /**
- * A terminate condition for a loop.
- * User can set a terminate condtion on both node and edge.
+ * A terminate condition for a graph cyclic.
+ * User can bind a terminate condtion on both node and edge.
  */
 export interface TerminateCondition {
   /** Terminate condition. */

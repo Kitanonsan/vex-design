@@ -2,7 +2,8 @@ import { Position } from "@/shared/types/position";
 import { Port } from "../Port";
 
 /**
- * A port performing computations with data, before passing to another component.
+ * Represents a computational connection interface.
+ * A computational port has the capability to perform computations on the system parameters.
  */
 export abstract class ComputationalPort extends Port {
   public abstract readonly type: "Input" | "Output" | "Bidirectional";

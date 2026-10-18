@@ -2,8 +2,8 @@ import { Position } from "@/shared/types/position";
 import { Port } from "../Port";
 
 /**
- * A port with no interations with passing data.
- * Performing only receiving or sending data.
+ * Represents a passive connection interface.
+ * A PassivePort is responsible only for passing system parameters through without modification.
  */
 export abstract class PassivePort extends Port {
   public abstract readonly type: "Input" | "Output";

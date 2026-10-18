@@ -1,14 +1,22 @@
 import { DimensionMemento } from "@/core/entities/memento/configuration-memento/DimensionMemento";
 
+/**
+ * Represents a physical dimension (e.g., Length, Mass, Time).
+ */
 export class Dimension {
   constructor(
-    /** Dimension ID.*/
+    /**
+     * Unique identifier for the dimension (UUID v4).
+     * @example "d9691a90-bec0-4e82-b925-03e0744ad7f9"
+     */
     public readonly id: string,
-    /** Dimension name.
+    /**
+     * Human-readable dimension name.
      * @example "Length", "Time"
      */
     public readonly name: string,
-    /** Latex symbols representing its symbol.
+    /**
+     * Latex string representing its dimensional symbol.
      * @example  "\Omega_0", "\Alpha^1" */
     public readonly symbol: string,
   ) {}

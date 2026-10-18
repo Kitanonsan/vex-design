@@ -3,23 +3,22 @@ import { ComponentSignature } from "../signature/ConfigurationSignature";
 import { ComputationalPort } from "./port/ComputationalPort/ComputationalPort";
 import { PassivePort } from "./port/PassivePort/PassivePort";
 
-/** Component Type. seperated by their behavior
- * @example
- * "Starter": Source of data.
- * "Transform" : Transforming data.
- * "Terminator": Endpoint of data stream.
+/**
+ * Represents the functional role of the component in the simulation system.
+ * -*"Starter"*: Acts as a source of system parameters, and forwards system parameters to connected components.
+ * -*"Transform"*: Acts as a transformer of system parameters, computes the output from input, and forwards to connected components.
+ * -*"Terminator"*: Acts as an endpoint of simulation, outputs final results of the system parameters.
  */
 export type ComponentType = "Starter" | "Transform" | "Terminator";
 
 /**
- * A entity representing a blueprint for node creations.
- * It support custom epxression to define how incoming data should be transformed.
+ * Represents a physical object (e.g., Lens, Polarizer, Wave plate) in a physical system.
  */
 export abstract class Component {
   public abstract readonly componentType: ComponentType;
-  /** Display name showing on a graph.*/
+  /** Name showing on a component.*/
   protected displayName: string = "";
-  /** Image relative path.*/
+  /** Image path.*/
   protected imageSource: string = "";
   /** Rendering position. */
   protected imagePosition: { x: number; y: number } = { x: 50, y: 50 };

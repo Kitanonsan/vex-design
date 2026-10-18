@@ -3,7 +3,9 @@ import { ExpressionPort } from "./ExpressionPort";
 import { ComputationalBidirectionalPortMemento } from "@/core/entities/memento/configuration-memento/component-memento/PortMemento";
 
 /**
- * A port both computing date before sending and being endpoint for receiving data from another port.
+ * Represents a computational bidirectional port.
+ * Acts as a *receiver* to obtain system parameters from the connected component, and enables other computational ports to reference these parameter values.
+ * Acts as a *sender* to transform system parameters with mathematical expressions, and forward to the connected component.
  */
 export class ComputationalBidirectionalPort extends ExpressionPort {
   public readonly type = "Bidirectional";
@@ -36,9 +38,9 @@ export class ComputationalBidirectionalPort extends ExpressionPort {
       targetHandle: this.targetHandle,
       variableName: this.variableName,
       requiredPortIds: Array.from(this.requiredPortIds),
-      portRequirementMode: this.portRequirementMode,
-      defaultExpression: Array.from(this.defaultExpression.entries()),
-      conditionalExpression: this.conditionalExpression.map(
+      portMode: this.portMode,
+      defaultExpressions: Array.from(this.defaultExpressions.entries()),
+      conditionalExpressions: this.conditionalExpressions.map(
         ([guard, expressionMap]): [string, [string, string][]] => [
           guard,
           Array.from(expressionMap.entries()),
@@ -58,14 +60,14 @@ export class ComputationalBidirectionalPort extends ExpressionPort {
       memento.variableName,
     );
     port.requiredPortIds = new Set(memento.requiredPortIds);
-    port.defaultExpression = new Map(memento.defaultExpression);
-    port.conditionalExpression = memento.conditionalExpression.map(
+    port.defaultExpressions = new Map(memento.defaultExpressions);
+    port.conditionalExpressions = memento.conditionalExpressions.map(
       ([guard, expressionMap]): [string, Map<string, string>] => [
         guard,
         new Map(expressionMap),
       ],
     );
-    port.portRequirementMode = memento.portRequirementMode;
+    port.portMode = memento.portMode;
     return port;
   }
 }

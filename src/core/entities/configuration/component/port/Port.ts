@@ -2,34 +2,40 @@ import { PortMemento } from "@/core/entities/memento/configuration-memento/compo
 import { Position } from "@/shared/types/position";
 
 /**
- * A virtual part of component, which performs a connection between components.
- * It can be defined how it interacts with passing data before propagating them
- * to another component.
+ * Represents a connection interface belonging to a component.
+ * Ports act as data-flowing channels between components.
+ * - **Input Port** receives *system parameters* from the connected component, and allows other ports to reference these parameter values.
+ * - **Output Port** forwards *system parameters* to the connected component, and can perform calculations before sending.
+ * - **Bidirectional Port** functions both to receive and forward data.
  */
 export abstract class Port {
-  /** Port type.
-   * @example
-   * "Input": A port receiving data from another component.
-   * "Output": A port sending data to another component.
-   * "Bidirectional": A port performing both receiving and sending data.
+  /**
+   * Represents the functional role of the port:  
+   * - *"Input"*: Acts as a receiver to obtain incoming system parameters.
+   * - *"Output"*: Acts as a sender to forward calculated system parameters.
+   * - *"Bidirectional"*: Functions as both receiver and sender.
    */
   public abstract readonly type: "Input" | "Output" | "Bidirectional";
 
   /**
-   * Port kind.
-   * @example
-   * "Passive": A port has no interaction with data.
-   * "Computational": A port will perform a computation with data, before passing to another component.
+   * Represents a port's data handling capability:
+   * - *"Passive"*: The port is responsible only for passing system parameters through without modification.
+   * - *"Computational"*: The port has the capability to perform computations on the system parameters.
    */
   public abstract readonly kind: "Passive" | "Computational";
 
   constructor(
-    /** Port identifier.*/
+    /**
+     * Unique identifier of the port.
+     */
     public readonly id: string,
-    /** Port name.*/
+    /**
+     * Port name.
+     */
     public readonly name: string,
-    /** Port position.
-     * @example "Top", "Bottom", "Left", "Right"
+    /**
+     * Port position.
+     * "Top", "Bottom", "Left", "Right"
      */
     public readonly position: Position,
   ) {}

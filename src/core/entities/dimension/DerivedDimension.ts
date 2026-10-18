@@ -2,21 +2,20 @@ export type dimensionId = string;
 export type exponent = number;
 
 /**
- * Represents the dimensional analysis of a unit.
- * Key: dimensionId,
- * Value: exponent (e.g., -2)
- * @example m/s^2 would be represented as {"L": 1, "T": -2}
- * where "L" is the dimensionId for Length
- * and "T" is the dimensionId for Time.
+ * Represents the combination of **Dimension**.
+ * Key: dimensionId (UUID v4)
+ * Value: exponent (number)
+ * @example "m/s^2" would be represented as {"36e6571d-91b5-4135-9e3b-3730d9ab77cd": 1, "4948ca6b-bb5d-4b1a-9963-60cae69823e8": -2}
+ * where "36e6571d-91b5-4135-9e3b-3730d9ab77cd" is the dimensionId for Length
+ * and "4948ca6b-bb5d-4b1a-9963-60cae69823e8" is the dimensionId for Time.
  */
 export type DerivedDimension = Map<dimensionId, exponent>;
 
 /**
- *
  * Compares two DerivedDimensions for dimensional equivalence.
- * @param {DerivedDimension} d1 - The first DerivedDimension to compare.
- * @param {DerivedDimension} d2 - The second DerivedDimension to compare.
- * @return {*}  {boolean}
+ * @param {DerivedDimension} d1 - The first **DerivedDimension** to compare.
+ * @param {DerivedDimension} d2 - The second **DerivedDimension** to compare.
+ * @return {boolean}
  */
 export function hasSameDimensions(
   d1: DerivedDimension,

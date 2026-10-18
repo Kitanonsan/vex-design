@@ -68,10 +68,9 @@ import { ProjectMemento } from "../memento/project-memento/ProjectMemento";
 import { restoreProjectNode } from "./node/RestoreProjectNode";
 
 /**
- * A working space for user, using configuration as working enviroment,
- * allow user to create a graph, execute to get result.
+ * Workspace for users, using the configuration as a scope of a simulation system.
+ * Allows users to create graph of the system, and execute to yield results.
  */
-// TODO: Table simulation for planning alignment of component.
 export class Project {
   private createdDate: Date;
   private description: string = "";
@@ -82,6 +81,7 @@ export class Project {
 
   private isDirty: boolean = false;
 
+  // Terminate condition of graph cyclic which can bind to nodes, or edges in graph
   private nodeTerminateConditions: Map<string, NodeTerminateCondition> =
     new Map();
   private edgeTerminateConditions: Map<string, EdgeTerminateCondition> =
@@ -97,6 +97,10 @@ export class Project {
     this.lastModifiedDate = new Date();
   }
 
+  /**
+   * Validate the project graph with configuration.
+   * @param {ConfigurationSignature} signature - Signature of configuration.
+   */
   public validate(signature: ConfigurationSignature): boolean {
     let hasChanges = false;
     // Delete all nodes whose Component no longer exists in Configuration
@@ -145,9 +149,9 @@ export class Project {
     }
     // Post: all edges reference handles that exist in Configuration
     // Post: Graph structure is valid
-    //   - All nodes reference a Component that exists in Configuration
-    //   - All edges connect nodes that exist in this project
-    //   - All edge handles reference ports that exist in Configuration
+    //  - All nodes reference a Component that exists in Configuration
+    //  - All edges connect nodes that exist in this project
+    //  - All edge handles reference ports that exist in Configuration
 
     // Synchronize all nodes data with Configuration
     // Updates mode, parameters, units to match current Configuration
@@ -222,23 +226,26 @@ export class Project {
     for (const edgeId of deletedEdgeConditionIds) {
       this.edgeTerminateConditions.delete(edgeId);
     }
+
     // Post: all edge terminate conditions reference an existing edge
 
     if (hasChanges) this.touch();
     return hasChanges;
   }
+
   // Post: Project is fully consistent with Configuration
-  //   Structure:
-  //     - All nodes reference a Component that exists in Configuration
-  //     - All edges connect nodes that exist in this project
-  //     - All edge handles reference ports that exist in Configuration
-  //   Data:
-  //     - All node data (mode, parameters, units) matches Configuration
-  //     - All edge units are dimensionally compatible with Configuration
+  // Structure:
+  //  - All nodes reference a Component that exists in Configuration
+  //  - All edges connect nodes that exist in this project
+  //  - All edge handles reference ports that exist in Configuration
+  // Data:
+  //  - All node data (mode, parameters, units) matches Configuration
+  //  - All edge units are dimensionally compatible with Configuration
 
   // --- //
 
-  // --- Graph Mutations --- //
+  // --- Graph Operations --- //
+
   public addNode(
     configuration: Configuration,
     componentId: string,
@@ -877,8 +884,8 @@ export class Project {
   //
 
   // --- Terminator Node Data --- //
+
   // With current version, Terminator node has no data and operations.
-  //
 
   // --- //
 

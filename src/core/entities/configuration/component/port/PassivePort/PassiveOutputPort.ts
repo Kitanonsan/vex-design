@@ -3,7 +3,8 @@ import { PassivePort } from "./PassivePort";
 import { PassiveOutputPortMemento } from "@/core/entities/memento/configuration-memento/component-memento/PortMemento";
 
 /**
- * A port sending data to another component without performing computation.
+ * Represents a passive output port.
+ * Acts as a *sender* to forward system parameters to the connected component.
  */
 export class PassiveOutputPort extends PassivePort {
   public readonly type = "Output";

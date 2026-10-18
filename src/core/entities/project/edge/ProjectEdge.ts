@@ -28,6 +28,12 @@ export class ProjectEdge {
 
   /**
    * Create a connection between nodes.
+   * @param id - ID of connection
+   * @param source - ID of source node
+   * @param sourceHandle - ID of source node handle
+   * @param target - ID of target node
+   * @param targetHandle - ID of target node handle
+   * @param quantity - Edge quantity
    */
   public static create(
     id: string,
@@ -48,10 +54,10 @@ export class ProjectEdge {
   }
 
   /**
-   * Chane a unit to other unit having same dimension.
-   * @param index - Unit index to be changed.
-   * @param newUnitId - New Unit ID.
-   * @param unitRegistry - Unit registry having unit information.
+   * Chane a unit to new dimensional equivalence unit.
+   * @param index - Index of the unit to be changed
+   * @param newUnitId - ID of new unit
+   * @param unitRegistry - Registry map containing unit definitions.
    */
   public changeUnit(
     index: number,
@@ -66,10 +72,10 @@ export class ProjectEdge {
     return this.quantity.unit.changeUnit(index, newUnitId, unitRegistry);
   }
   /**
-   *  Change a prefix of given unit.
-   * @param index - Unit index to change prefix.
-   * @param newPrefix - New Prefix.
-   * @param unitRegistry - Unit registry having unit information.
+   * Change a unit prefix.
+   * @param index - Index of the unit to be changed
+   * @param newPrefix - New prefix to change to
+   * @param unitRegistry - Registry map containing unit definitions.
    */
   public changePrefix(
     index: number,
@@ -98,7 +104,7 @@ export class ProjectEdge {
 
   /**
    * Synchronize edge data with current configuration.
-   * @param context - Current edge context.
+   * @param context - Current edge properties in configuration.
    */
   public synchronize(context: {
     defaultValue: number;

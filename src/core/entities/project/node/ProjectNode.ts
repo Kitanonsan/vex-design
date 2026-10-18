@@ -1,10 +1,8 @@
 import { ProjectNodeMemento } from "../../memento/project-memento/ProjectNodeMemento";
-import { Quantity } from "../../unit/Quantity";
-
 import { Coordinate } from "@/shared/types/position";
 
 /**
- * A node in the graph, which is a instance of component in configuration.
+ *
  */
 export abstract class ProjectNode {
   constructor(

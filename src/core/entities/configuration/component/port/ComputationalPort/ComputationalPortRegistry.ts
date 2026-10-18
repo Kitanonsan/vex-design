@@ -104,9 +104,9 @@ export class ComputationalPortRegistry {
 
   /**
    *
-   * Return ports having a given port ID in their requirement
+   * Return ports which have a given port ID in their required port collection.
    * @param {string} portId - a given port ID.
-   * @return {*}
+   * @return {ExpressionPort}
    */
   public getPortsDependingOn(portId: string): ExpressionPort[] {
     return this.getExpressionPorts().filter((port) =>

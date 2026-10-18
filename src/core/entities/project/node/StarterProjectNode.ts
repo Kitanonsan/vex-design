@@ -19,15 +19,11 @@ import {
   UnitUnsupportedPrefixError,
 } from "@/shared/errors/unit";
 import { Prefix } from "@/shared/types/prefix/prefix";
-import {
-  ProjectNodeMemento,
-  StarterProjectNodeMemento,
-} from "../../memento/project-memento/ProjectNodeMemento";
+import { StarterProjectNodeMemento } from "../../memento/project-memento/ProjectNodeMemento";
 import { QuantityMemento } from "../../memento/configuration-memento/QuantityMemento";
-import { Quantity } from "../../unit/Quantity";
 
 /**
- * A starter node providing a data for other nodes in computation.
+ * A starter node is a source providing system parameters for other nodes in the graph.
  */
 export class StarterProjectNode extends ProjectNode {
   private mode: StarterMode;
@@ -454,7 +450,7 @@ export class StarterProjectNode extends ProjectNode {
 
   /**
    * Synchronize node data with a current configuration.
-   * @param context - Current node data in configuration.
+   * @param context - Current stater node properties in configuration.
    */
   public synchronize(context: {
     mode: "Shared" | "Independent";

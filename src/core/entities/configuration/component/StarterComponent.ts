@@ -13,18 +13,17 @@ import { StarterComponentSignature } from "../signature/ConfigurationSignature";
 import { StarterComponentMemento } from "../../memento/configuration-memento/component-memento/ComponentMemento";
 
 /**
- * Stater Mode.
+ * Represents functional mode of the starter component.
  * @description
- * "Shared" : Same source of data for all avaliable ports.
+ * "Shared": System parameters share same values in each port.
  * @description
- * "Independent": Each ports having their own data source.
+ * "Independent": System parameter values are independent in each port.
  */
 export type StarterMode = "Shared" | "Independent";
 
 /**
- * A stater component.
- * This component performing as a source of data.
- * User can define a value of data in this component then connect to another for passing data.
+ * Represents a starter component.
+ * Acts as a *source* of the system parameters in the simulation system.
  */
 export class StarterComponent extends Component {
   public readonly componentType = "Starter";
@@ -37,35 +36,23 @@ export class StarterComponent extends Component {
     return true;
   }
 
-  /**
-   * Return a current port mode.
-   */
   public getMode(): StarterMode {
     return this.mode;
   }
 
-  /**
-   * Add a passive output port to this component.
-   * @param port - a passive output port.
-   */
   public addPort(
     port: PassiveOutputPort,
   ): Result<void, DuplicatePortIdError | DuplicatePortNameError> {
     return this.passivePortRegistry.register(port);
   }
 
-  /**
-   * Delete a port from this component.
-   * @param portId - ID of port to be deleted.
-   */
   public deletePort(portId: string): Result<void, PortNotFoundError> {
     return this.passivePortRegistry.unregister(portId);
   }
 
   public getPort(portId: string): PassiveOutputPort | undefined {
     return this.passivePortRegistry.get(portId) as
-      | PassiveOutputPort
-      | undefined;
+      PassiveOutputPort | undefined;
   }
 
   public getPorts(): PassiveOutputPort[] {

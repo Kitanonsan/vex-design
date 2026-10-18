@@ -259,7 +259,7 @@ export default function EdgeContent() {
                 <Field
                   data-invalid={
                     configuration
-                      ? configuration.getEdgeUnit().isDimensionless()
+                      ? configuration.getEdgeUnit().isDimensionlessUnit()
                       : false
                   }
                 >
@@ -271,7 +271,7 @@ export default function EdgeContent() {
                     </FieldContent>
                     <div
                       className={`flex h-9 w-50 max-w-50 bg-surface hover:bg-pale cursor-pointer border ${
-                        configuration?.getEdgeUnit().isDimensionless()
+                        configuration?.getEdgeUnit().isDimensionlessUnit()
                           ? "border-red-500"
                           : "border-light-grey"
                       } rounded-lg items-center justify-center transition-colors text-sm text-black`}
